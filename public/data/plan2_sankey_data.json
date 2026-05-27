@@ -1,0 +1,1238 @@
+{
+  "nodes": [
+    {
+      "name": "北京"
+    },
+    {
+      "name": "天津"
+    },
+    {
+      "name": "河北"
+    },
+    {
+      "name": "山西"
+    },
+    {
+      "name": "内蒙古"
+    },
+    {
+      "name": "辽宁"
+    },
+    {
+      "name": "陕西"
+    },
+    {
+      "name": "甘肃"
+    },
+    {
+      "name": "青海"
+    },
+    {
+      "name": "宁夏"
+    },
+    {
+      "name": "新疆"
+    },
+    {
+      "name": "海南"
+    },
+    {
+      "name": "台湾"
+    },
+    {
+      "name": "香港"
+    },
+    {
+      "name": "吉林"
+    },
+    {
+      "name": "黑龙江"
+    },
+    {
+      "name": "上海"
+    },
+    {
+      "name": "江苏"
+    },
+    {
+      "name": "浙江"
+    },
+    {
+      "name": "安徽"
+    },
+    {
+      "name": "湖北"
+    },
+    {
+      "name": "湖南"
+    },
+    {
+      "name": "广东"
+    },
+    {
+      "name": "广西"
+    },
+    {
+      "name": "四川"
+    },
+    {
+      "name": "重庆"
+    },
+    {
+      "name": "贵州"
+    },
+    {
+      "name": "云南"
+    },
+    {
+      "name": "西藏"
+    },
+    {
+      "name": "瀑布"
+    },
+    {
+      "name": "红楼"
+    },
+    {
+      "name": "北斗"
+    },
+    {
+      "name": "石舫"
+    },
+    {
+      "name": "花香"
+    },
+    {
+      "name": "津门"
+    },
+    {
+      "name": "炮台"
+    },
+    {
+      "name": "阁"
+    },
+    {
+      "name": "万帆"
+    },
+    {
+      "name": "万松"
+    },
+    {
+      "name": "长城"
+    },
+    {
+      "name": "秦皇"
+    },
+    {
+      "name": "雄关"
+    },
+    {
+      "name": "神州"
+    },
+    {
+      "name": "八达岭"
+    },
+    {
+      "name": "三晋"
+    },
+    {
+      "name": "五台"
+    },
+    {
+      "name": "晋水"
+    },
+    {
+      "name": "塔影"
+    },
+    {
+      "name": "云"
+    },
+    {
+      "name": "青冢"
+    },
+    {
+      "name": "红颜"
+    },
+    {
+      "name": "鲜卑"
+    },
+    {
+      "name": "青史"
+    },
+    {
+      "name": "三娘子"
+    },
+    {
+      "name": "天桥"
+    },
+    {
+      "name": "千山"
+    },
+    {
+      "name": "峰"
+    },
+    {
+      "name": "潮"
+    },
+    {
+      "name": "龙"
+    },
+    {
+      "name": "六军"
+    },
+    {
+      "name": "黄陵"
+    },
+    {
+      "name": "桥陵"
+    },
+    {
+      "name": "无字碑"
+    },
+    {
+      "name": "古柏"
+    },
+    {
+      "name": "黄河"
+    },
+    {
+      "name": "白塔"
+    },
+    {
+      "name": "五泉山"
+    },
+    {
+      "name": "沱沱河"
+    },
+    {
+      "name": "青海_意象"
+    },
+    {
+      "name": "神"
+    },
+    {
+      "name": "风"
+    },
+    {
+      "name": "九州"
+    },
+    {
+      "name": "银川"
+    },
+    {
+      "name": "骏马"
+    },
+    {
+      "name": "佛骨"
+    },
+    {
+      "name": "贺兰山"
+    },
+    {
+      "name": "六盘山"
+    },
+    {
+      "name": "天山"
+    },
+    {
+      "name": "天池"
+    },
+    {
+      "name": "玉雪"
+    },
+    {
+      "name": "金母"
+    },
+    {
+      "name": "瑶池"
+    },
+    {
+      "name": "海角"
+    },
+    {
+      "name": "天涯"
+    },
+    {
+      "name": "林"
+    },
+    {
+      "name": "五忠"
+    },
+    {
+      "name": "五指山"
+    },
+    {
+      "name": "两岸"
+    },
+    {
+      "name": "日月潭"
+    },
+    {
+      "name": "日月"
+    },
+    {
+      "name": "忠魂"
+    },
+    {
+      "name": "乡愁"
+    },
+    {
+      "name": "香岛"
+    },
+    {
+      "name": "三亩地"
+    },
+    {
+      "name": "中枢"
+    },
+    {
+      "name": "九龙塘"
+    },
+    {
+      "name": "体坛"
+    },
+    {
+      "name": "黄龙"
+    },
+    {
+      "name": "云天"
+    },
+    {
+      "name": "云霞"
+    },
+    {
+      "name": "古城"
+    },
+    {
+      "name": "丹鹤"
+    },
+    {
+      "name": "扎龙"
+    },
+    {
+      "name": "梨花"
+    },
+    {
+      "name": "江城"
+    },
+    {
+      "name": "胜景"
+    },
+    {
+      "name": "南树"
+    },
+    {
+      "name": "城隍"
+    },
+    {
+      "name": "新苗"
+    },
+    {
+      "name": "暖日"
+    },
+    {
+      "name": "曦"
+    },
+    {
+      "name": "梅花"
+    },
+    {
+      "name": "莫愁"
+    },
+    {
+      "name": "钟山"
+    },
+    {
+      "name": "翠竹"
+    },
+    {
+      "name": "明月"
+    },
+    {
+      "name": "倭"
+    },
+    {
+      "name": "三绝"
+    },
+    {
+      "name": "教化"
+    },
+    {
+      "name": "台州"
+    },
+    {
+      "name": "祠馆"
+    },
+    {
+      "name": "天都"
+    },
+    {
+      "name": "醉翁"
+    },
+    {
+      "name": "云海"
+    },
+    {
+      "name": "青天"
+    },
+    {
+      "name": "冤狱"
+    },
+    {
+      "name": "龟蛇"
+    },
+    {
+      "name": "大江"
+    },
+    {
+      "name": "赤壁"
+    },
+    {
+      "name": "黄鹤"
+    },
+    {
+      "name": "黄州"
+    },
+    {
+      "name": "洞庭"
+    },
+    {
+      "name": "楼"
+    },
+    {
+      "name": "岳麓"
+    },
+    {
+      "name": "衡岳"
+    },
+    {
+      "name": "湘水"
+    },
+    {
+      "name": "香"
+    },
+    {
+      "name": "黄花"
+    },
+    {
+      "name": "一统"
+    },
+    {
+      "name": "岭"
+    },
+    {
+      "name": "三分"
+    },
+    {
+      "name": "漓江"
+    },
+    {
+      "name": "昆仑"
+    },
+    {
+      "name": "水秀"
+    },
+    {
+      "name": "独秀峰"
+    },
+    {
+      "name": "祷雨"
+    },
+    {
+      "name": "玉垒"
+    },
+    {
+      "name": "蜀道"
+    },
+    {
+      "name": "都江"
+    },
+    {
+      "name": "浮云"
+    },
+    {
+      "name": "剑门"
+    },
+    {
+      "name": "烈骨"
+    },
+    {
+      "name": "西湖月"
+    },
+    {
+      "name": "古洞"
+    },
+    {
+      "name": "丰碑"
+    },
+    {
+      "name": "草海"
+    },
+    {
+      "name": "青峰"
+    },
+    {
+      "name": "浩气"
+    },
+    {
+      "name": "七星"
+    },
+    {
+      "name": "乌蒙"
+    },
+    {
+      "name": "天"
+    },
+    {
+      "name": "碧鸡"
+    },
+    {
+      "name": "金马"
+    },
+    {
+      "name": "花"
+    },
+    {
+      "name": "圣地"
+    },
+    {
+      "name": "岛"
+    },
+    {
+      "name": "桥"
+    },
+    {
+      "name": "春"
+    },
+    {
+      "name": "仇敌"
+    }
+  ],
+  "links": [
+    {
+      "source": "北京",
+      "target": "瀑布",
+      "value": 3
+    },
+    {
+      "source": "北京",
+      "target": "红楼",
+      "value": 3
+    },
+    {
+      "source": "北京",
+      "target": "北斗",
+      "value": 3
+    },
+    {
+      "source": "北京",
+      "target": "石舫",
+      "value": 3
+    },
+    {
+      "source": "北京",
+      "target": "花香",
+      "value": 3
+    },
+    {
+      "source": "天津",
+      "target": "津门",
+      "value": 2
+    },
+    {
+      "source": "天津",
+      "target": "炮台",
+      "value": 2
+    },
+    {
+      "source": "天津",
+      "target": "阁",
+      "value": 2
+    },
+    {
+      "source": "天津",
+      "target": "万帆",
+      "value": 1
+    },
+    {
+      "source": "天津",
+      "target": "万松",
+      "value": 1
+    },
+    {
+      "source": "河北",
+      "target": "长城",
+      "value": 19
+    },
+    {
+      "source": "河北",
+      "target": "秦皇",
+      "value": 5
+    },
+    {
+      "source": "河北",
+      "target": "雄关",
+      "value": 7
+    },
+    {
+      "source": "河北",
+      "target": "神州",
+      "value": 8
+    },
+    {
+      "source": "河北",
+      "target": "八达岭",
+      "value": 3
+    },
+    {
+      "source": "山西",
+      "target": "三晋",
+      "value": 2
+    },
+    {
+      "source": "山西",
+      "target": "五台",
+      "value": 2
+    },
+    {
+      "source": "山西",
+      "target": "晋水",
+      "value": 2
+    },
+    {
+      "source": "山西",
+      "target": "塔影",
+      "value": 2
+    },
+    {
+      "source": "山西",
+      "target": "云",
+      "value": 3
+    },
+    {
+      "source": "内蒙古",
+      "target": "青冢",
+      "value": 5
+    },
+    {
+      "source": "内蒙古",
+      "target": "红颜",
+      "value": 3
+    },
+    {
+      "source": "内蒙古",
+      "target": "鲜卑",
+      "value": 2
+    },
+    {
+      "source": "内蒙古",
+      "target": "青史",
+      "value": 2
+    },
+    {
+      "source": "内蒙古",
+      "target": "三娘子",
+      "value": 1
+    },
+    {
+      "source": "辽宁",
+      "target": "天桥",
+      "value": 7
+    },
+    {
+      "source": "辽宁",
+      "target": "千山",
+      "value": 5
+    },
+    {
+      "source": "辽宁",
+      "target": "峰",
+      "value": 8
+    },
+    {
+      "source": "辽宁",
+      "target": "潮",
+      "value": 5
+    },
+    {
+      "source": "辽宁",
+      "target": "龙",
+      "value": 7
+    },
+    {
+      "source": "陕西",
+      "target": "六军",
+      "value": 5
+    },
+    {
+      "source": "陕西",
+      "target": "黄陵",
+      "value": 5
+    },
+    {
+      "source": "陕西",
+      "target": "桥陵",
+      "value": 4
+    },
+    {
+      "source": "陕西",
+      "target": "无字碑",
+      "value": 4
+    },
+    {
+      "source": "陕西",
+      "target": "古柏",
+      "value": 4
+    },
+    {
+      "source": "甘肃",
+      "target": "黄河",
+      "value": 3
+    },
+    {
+      "source": "甘肃",
+      "target": "白塔",
+      "value": 2
+    },
+    {
+      "source": "甘肃",
+      "target": "雄关",
+      "value": 2
+    },
+    {
+      "source": "甘肃",
+      "target": "云",
+      "value": 2
+    },
+    {
+      "source": "甘肃",
+      "target": "五泉山",
+      "value": 1
+    },
+    {
+      "source": "青海",
+      "target": "沱沱河",
+      "value": 1
+    },
+    {
+      "source": "青海",
+      "target": "青海_意象",
+      "value": 1
+    },
+    {
+      "source": "青海",
+      "target": "神",
+      "value": 1
+    },
+    {
+      "source": "青海",
+      "target": "风",
+      "value": 1
+    },
+    {
+      "source": "青海",
+      "target": "九州",
+      "value": 1
+    },
+    {
+      "source": "宁夏",
+      "target": "银川",
+      "value": 2
+    },
+    {
+      "source": "宁夏",
+      "target": "骏马",
+      "value": 2
+    },
+    {
+      "source": "宁夏",
+      "target": "佛骨",
+      "value": 1
+    },
+    {
+      "source": "宁夏",
+      "target": "贺兰山",
+      "value": 1
+    },
+    {
+      "source": "宁夏",
+      "target": "六盘山",
+      "value": 1
+    },
+    {
+      "source": "新疆",
+      "target": "天山",
+      "value": 5
+    },
+    {
+      "source": "新疆",
+      "target": "天池",
+      "value": 3
+    },
+    {
+      "source": "新疆",
+      "target": "玉雪",
+      "value": 2
+    },
+    {
+      "source": "新疆",
+      "target": "金母",
+      "value": 2
+    },
+    {
+      "source": "新疆",
+      "target": "瑶池",
+      "value": 2
+    },
+    {
+      "source": "海南",
+      "target": "海角",
+      "value": 3
+    },
+    {
+      "source": "海南",
+      "target": "天涯",
+      "value": 2
+    },
+    {
+      "source": "海南",
+      "target": "林",
+      "value": 2
+    },
+    {
+      "source": "海南",
+      "target": "五忠",
+      "value": 1
+    },
+    {
+      "source": "海南",
+      "target": "五指山",
+      "value": 1
+    },
+    {
+      "source": "台湾",
+      "target": "两岸",
+      "value": 3
+    },
+    {
+      "source": "台湾",
+      "target": "日月潭",
+      "value": 2
+    },
+    {
+      "source": "台湾",
+      "target": "日月",
+      "value": 3
+    },
+    {
+      "source": "台湾",
+      "target": "忠魂",
+      "value": 2
+    },
+    {
+      "source": "台湾",
+      "target": "乡愁",
+      "value": 1
+    },
+    {
+      "source": "香港",
+      "target": "香岛",
+      "value": 2
+    },
+    {
+      "source": "香港",
+      "target": "三亩地",
+      "value": 1
+    },
+    {
+      "source": "香港",
+      "target": "中枢",
+      "value": 1
+    },
+    {
+      "source": "香港",
+      "target": "九龙塘",
+      "value": 1
+    },
+    {
+      "source": "香港",
+      "target": "体坛",
+      "value": 1
+    },
+    {
+      "source": "吉林",
+      "target": "天池",
+      "value": 4
+    },
+    {
+      "source": "吉林",
+      "target": "黄龙",
+      "value": 2
+    },
+    {
+      "source": "吉林",
+      "target": "云天",
+      "value": 2
+    },
+    {
+      "source": "吉林",
+      "target": "云霞",
+      "value": 2
+    },
+    {
+      "source": "吉林",
+      "target": "古城",
+      "value": 2
+    },
+    {
+      "source": "黑龙江",
+      "target": "丹鹤",
+      "value": 2
+    },
+    {
+      "source": "黑龙江",
+      "target": "扎龙",
+      "value": 2
+    },
+    {
+      "source": "黑龙江",
+      "target": "梨花",
+      "value": 2
+    },
+    {
+      "source": "黑龙江",
+      "target": "江城",
+      "value": 2
+    },
+    {
+      "source": "黑龙江",
+      "target": "胜景",
+      "value": 2
+    },
+    {
+      "source": "上海",
+      "target": "南树",
+      "value": 1
+    },
+    {
+      "source": "上海",
+      "target": "城隍",
+      "value": 1
+    },
+    {
+      "source": "上海",
+      "target": "新苗",
+      "value": 1
+    },
+    {
+      "source": "上海",
+      "target": "暖日",
+      "value": 1
+    },
+    {
+      "source": "上海",
+      "target": "曦",
+      "value": 1
+    },
+    {
+      "source": "江苏",
+      "target": "梅花",
+      "value": 8
+    },
+    {
+      "source": "江苏",
+      "target": "莫愁",
+      "value": 4
+    },
+    {
+      "source": "江苏",
+      "target": "钟山",
+      "value": 4
+    },
+    {
+      "source": "江苏",
+      "target": "翠竹",
+      "value": 6
+    },
+    {
+      "source": "江苏",
+      "target": "明月",
+      "value": 7
+    },
+    {
+      "source": "浙江",
+      "target": "倭",
+      "value": 18
+    },
+    {
+      "source": "浙江",
+      "target": "三绝",
+      "value": 14
+    },
+    {
+      "source": "浙江",
+      "target": "教化",
+      "value": 11
+    },
+    {
+      "source": "浙江",
+      "target": "台州",
+      "value": 9
+    },
+    {
+      "source": "浙江",
+      "target": "祠馆",
+      "value": 5
+    },
+    {
+      "source": "安徽",
+      "target": "天都",
+      "value": 4
+    },
+    {
+      "source": "安徽",
+      "target": "醉翁",
+      "value": 4
+    },
+    {
+      "source": "安徽",
+      "target": "云海",
+      "value": 6
+    },
+    {
+      "source": "安徽",
+      "target": "青天",
+      "value": 4
+    },
+    {
+      "source": "安徽",
+      "target": "冤狱",
+      "value": 3
+    },
+    {
+      "source": "湖北",
+      "target": "龟蛇",
+      "value": 8
+    },
+    {
+      "source": "湖北",
+      "target": "大江",
+      "value": 13
+    },
+    {
+      "source": "湖北",
+      "target": "赤壁",
+      "value": 9
+    },
+    {
+      "source": "湖北",
+      "target": "黄鹤",
+      "value": 10
+    },
+    {
+      "source": "湖北",
+      "target": "黄州",
+      "value": 6
+    },
+    {
+      "source": "湖南",
+      "target": "洞庭",
+      "value": 19
+    },
+    {
+      "source": "湖南",
+      "target": "楼",
+      "value": 22
+    },
+    {
+      "source": "湖南",
+      "target": "岳麓",
+      "value": 13
+    },
+    {
+      "source": "湖南",
+      "target": "衡岳",
+      "value": 13
+    },
+    {
+      "source": "湖南",
+      "target": "湘水",
+      "value": 10
+    },
+    {
+      "source": "广东",
+      "target": "香",
+      "value": 4
+    },
+    {
+      "source": "广东",
+      "target": "黄花",
+      "value": 3
+    },
+    {
+      "source": "广东",
+      "target": "一统",
+      "value": 2
+    },
+    {
+      "source": "广东",
+      "target": "岭",
+      "value": 2
+    },
+    {
+      "source": "广东",
+      "target": "三分",
+      "value": 2
+    },
+    {
+      "source": "广西",
+      "target": "漓江",
+      "value": 5
+    },
+    {
+      "source": "广西",
+      "target": "昆仑",
+      "value": 3
+    },
+    {
+      "source": "广西",
+      "target": "水秀",
+      "value": 3
+    },
+    {
+      "source": "广西",
+      "target": "独秀峰",
+      "value": 3
+    },
+    {
+      "source": "广西",
+      "target": "祷雨",
+      "value": 3
+    },
+    {
+      "source": "四川",
+      "target": "玉垒",
+      "value": 17
+    },
+    {
+      "source": "四川",
+      "target": "蜀道",
+      "value": 11
+    },
+    {
+      "source": "四川",
+      "target": "都江",
+      "value": 11
+    },
+    {
+      "source": "四川",
+      "target": "浮云",
+      "value": 12
+    },
+    {
+      "source": "四川",
+      "target": "剑门",
+      "value": 10
+    },
+    {
+      "source": "重庆",
+      "target": "烈骨",
+      "value": 2
+    },
+    {
+      "source": "重庆",
+      "target": "西湖月",
+      "value": 2
+    },
+    {
+      "source": "重庆",
+      "target": "古洞",
+      "value": 2
+    },
+    {
+      "source": "重庆",
+      "target": "黄花",
+      "value": 2
+    },
+    {
+      "source": "重庆",
+      "target": "丰碑",
+      "value": 2
+    },
+    {
+      "source": "贵州",
+      "target": "草海",
+      "value": 2
+    },
+    {
+      "source": "贵州",
+      "target": "青峰",
+      "value": 2
+    },
+    {
+      "source": "贵州",
+      "target": "浩气",
+      "value": 2
+    },
+    {
+      "source": "贵州",
+      "target": "七星",
+      "value": 1
+    },
+    {
+      "source": "贵州",
+      "target": "乌蒙",
+      "value": 1
+    },
+    {
+      "source": "云南",
+      "target": "云",
+      "value": 11
+    },
+    {
+      "source": "云南",
+      "target": "天",
+      "value": 10
+    },
+    {
+      "source": "云南",
+      "target": "碧鸡",
+      "value": 4
+    },
+    {
+      "source": "云南",
+      "target": "金马",
+      "value": 4
+    },
+    {
+      "source": "云南",
+      "target": "花",
+      "value": 7
+    },
+    {
+      "source": "西藏",
+      "target": "圣地",
+      "value": 2
+    },
+    {
+      "source": "西藏",
+      "target": "岛",
+      "value": 2
+    },
+    {
+      "source": "西藏",
+      "target": "桥",
+      "value": 2
+    },
+    {
+      "source": "西藏",
+      "target": "春",
+      "value": 2
+    },
+    {
+      "source": "西藏",
+      "target": "仇敌",
+      "value": 1
+    }
+  ]
+}

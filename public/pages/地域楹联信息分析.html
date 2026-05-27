@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地域楹联信息深度分析</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Serif:wght@400;700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #f4f1f0;
+            --bg-card: #ffffff;
+            --color-primary: #1a365d;
+            --color-accent: #8b4513;
+            --color-text: #4a4a4a;
+            --color-text-light: #8a7e6a;
+            --color-divider: #e0e0e0;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --radius-card: 16px;
+            --transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            --color-grain-1: #8a7e6a;
+            --color-grain-2: #8ba8a0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            background-color: var(--bg-base);
+            color: var(--color-text);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50%, rgba(138, 126, 106, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20px;
+            right: -20px;
+            width: 384px;
+            height: 384px;
+            border-radius: 9999px;
+            filter: blur(120px);
+            background-color: rgba(139, 168, 160, 0.1);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .fixed-extra-circle {
+            position: fixed;
+            top: 20px;
+            left: -20px;
+            width: 256px;
+            height: 256px;
+            border-radius: 9999px;
+            filter: blur(100px);
+            background-color: rgba(138, 126, 106, 0.1);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        
+        .fade-in-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .fixed-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(138, 126, 106, 0.3);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            transition: width 0.3s ease;
+        }
+        
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+        
+        .breadcrumbs span {
+            opacity: 0.5;
+        }
+        
+        .breadcrumbs a {
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+        
+        .breadcrumbs a:hover {
+            opacity: 0.7;
+        }
+        
+        .nav-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-primary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 40px 60px;
+        }
+        
+        .module-intro {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 60px 80px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+        
+        .intro-title {
+            flex: 1;
+        }
+        
+        .intro-title h1 {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--color-primary);
+            line-height: 1.3;
+            letter-spacing: 0.02em;
+        }
+        
+        .intro-title h1 .subtitle {
+            display: block;
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--color-accent);
+            margin-top: 12px;
+        }
+        
+        .intro-formula {
+            flex: 0 0 auto;
+            max-width: 400px;
+            background: linear-gradient(135deg, rgba(26, 54, 93, 0.03), rgba(139, 69, 19, 0.03));
+            border-radius: 12px;
+            padding: 30px 35px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .formula-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-light);
+            margin-bottom: 16px;
+        }
+        
+        .formula-content {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--color-primary);
+            text-align: center;
+            padding: 16px 0;
+            border-top: 1px solid var(--color-divider);
+            border-bottom: 1px solid var(--color-divider);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .formula-desc {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--color-text-light);
+        }
+        
+        /* 模块标题样式 */
+        .module-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .module-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: var(--color-primary);
+            border-radius: 2px;
+        }
+        
+        .module-title h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+        
+        /* 图表版块通用样式 */
+        .chart-section {
+            margin-bottom: 80px;
+        }
+        
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 40px;
+            transition: var(--transition-smooth);
+        }
+        
+        .chart-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 600px;
+            margin-bottom: 24px;
+        }
+        
+        .chart-container-large {
+            height: 1000px;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+            .chart-container-large {
+                height: 800px;
+            }
+        }
+        
+        .chart-analysis {
+            border-left: 3px solid var(--color-accent);
+            background: linear-gradient(90deg, rgba(139, 69, 19, 0.03), transparent);
+            padding: 20px 25px;
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .chart-analysis h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-accent);
+            margin-bottom: 12px;
+        }
+        
+        .chart-analysis p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--color-text);
+        }
+        
+        /* 地区选择器样式 */
+        .region-selector {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        
+        .region-selector label {
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-primary);
+            padding-top: 10px;
+        }
+        
+        .region-select-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .region-selector select {
+            padding: 10px 16px;
+            border: 2px solid var(--color-divider);
+            border-radius: 8px;
+            background: var(--bg-card);
+            color: var(--color-text);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 250px;
+        }
+        
+        .region-selector select:hover {
+            border-color: var(--color-accent);
+        }
+        
+        .region-selector select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(139, 69, 19, 0.1);
+        }
+        
+        /* 已选地区标签样式 */
+        .selected-regions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .selected-region-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.1), rgba(139, 69, 19, 0.05));
+            border: 1px solid rgba(139, 69, 19, 0.2);
+            border-radius: 20px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 13px;
+            color: var(--color-primary);
+        }
+        
+        .selected-region-tag .remove-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(139, 69, 19, 0.15);
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--color-accent);
+            transition: all 0.2s ease;
+            line-height: 1;
+        }
+        
+        .selected-region-tag .remove-btn:hover {
+            background: var(--color-accent);
+            color: white;
+        }
+        
+        .selection-hint {
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+        
+        /* 加载状态样式 */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(247, 245, 242, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: var(--radius-card);
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-divider);
+            border-top-color: var(--color-accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-text {
+            margin-left: 16px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            color: var(--color-text-light);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* 图表容器包装 */
+        .chart-wrapper {
+            position: relative;
+        }
+        
+        /* 双列布局 */
+        .two-column-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: stretch;
+        }
+        
+        .two-column-grid .chart-section {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .two-column-grid .chart-card {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .two-column-grid .chart-container {
+            flex-shrink: 0;
+        }
+        
+        .two-column-grid .chart-analysis {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        
+        @media (max-width: 1024px) {
+            .two-column-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .module-intro {
+                flex-direction: column;
+                padding: 40px;
+            }
+            .intro-formula {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 80px 20px 40px;
+            }
+            
+            .nav-content {
+                padding: 12px 20px;
+            }
+            
+            .intro-title h1 {
+                font-size: 28px;
+            }
+            
+            .intro-title h1 .subtitle {
+                font-size: 20px;
+            }
+            
+            .module-intro {
+                padding: 30px 25px;
+            }
+            
+            .chart-card {
+                padding: 30px 25px;
+            }
+            
+            .region-selector {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .region-selector select {
+                width: 100%;
+            }
+            
+            .region-select-container {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fixed-extra-circle"></div>
+    
+    <nav class="fixed-nav">
+        <div class="nav-content">
+            <div class="breadcrumbs">
+                <a href="/">首页</a><span>/</span>
+                <a href="/pages/作者产量长尾分布图.html">作者产量分析</a><span>/</span>
+                <span>地域楹联信息分析</span>
+            </div>
+            <div class="nav-title">OpenCouplet · 联脉</div>
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </nav>
+    
+    <main class="main-container">
+        <section class="module-intro fade-in-section">
+            <div class="intro-title">
+                <h1>地域楹联信息深度分析<span class="subtitle">多维可视化研究</span></h1>
+            </div>
+            <div class="intro-formula">
+                <div class="formula-title">Research framework</div>
+                <div class="formula-content">
+                    意象关联图 → 桑基图 → 情感雷达图 → 布拉德福分布曲线
+                </div>
+                <div class="formula-desc">
+                    从宏观语义关联到微观情感维度，通过四种核心可视化技术构建完整的地域楹联文化知识图谱，揭示文化资源分布规律。
+                </div>
+            </div>
+        </section>
+        
+        <!-- 模块二：地域独特意象关联图版块 -->
+        <section class="chart-section fade-in-section">
+            <div class="module-title"><h2>地域独特意象关联图</h2></div>
+            <div class="chart-card">
+                <div id="network" class="chart-container-large"></div>
+                <div class="chart-analysis">
+                    <h3>意象网络分析</h3>
+                    <p>
+                        本图表采用力导向布局算法构建网络模型，旨在呈现中国古典楹联中地理空间与文化符号的关联结构。图中节点为从楹联文本中提取的意象单位，节点大小反映该意象的出现频次，节点颜色标示其所属省份。通过该网络结构，可识别两类关键节点：其一为跨地域高连通性节点，这类意象在多个省份的楹联中普遍出现，具有超越地域局限的通用性；其二为区域性聚集节点，反映特定地理空间内相对集中的意象使用偏好。整体而言，该网络揭示了中国古典楹联创作中"地域分异"与"跨域共享"并存的文本地理格局。
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 模块三：地域意象桑基图全景版块 -->
+        <section class="chart-section fade-in-section">
+            <div class="module-title"><h2>地域意象桑基图</h2></div>
+            <div class="chart-card">
+                <div class="region-selector">
+                    <label>选择地区：</label>
+                    <div class="region-select-container">
+                        <select id="region-select">
+                            <option value="">-- 请选择地区 --</option>
+                        </select>
+                        <div class="selected-regions" id="selected-regions"></div>
+                        <div class="selection-hint">最多可同时选择7个地区</div>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <div id="sankey" class="chart-container-large"></div>
+                    <div id="sankey-loading" class="loading-overlay" style="display: none;">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-text">正在加载数据...</div>
+                    </div>
+                </div>
+                <div class="chart-analysis">
+                    <h3>地理流向分析</h3>
+                    <p>
+                        本图表采用桑基图（Sankey diagram）呈现中国古典楹联中地域与意象之间的流向关系。左侧为"源"——楹联的地理省份归属，右侧为"流"——筛选后的意象单位，流线宽度反映该省份对该意象的使用强度。需要说明的是，图中已剔除"明月""天下""清风"等全地域通用的高频词，所保留的均为具有地域区分度的意象。该图的核心意图在于揭示各地的"意象个性"：流线愈集中于某一特定意象，愈表明该省份在楹联创作中形成了区别于他地的楹联用词偏好。与力导向网络图（图一）所呈现的"共性"相呼应，本图侧重呈现每个地域的楹联个性。
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 模块四与五：双列布局 -->
+        <div class="two-column-grid">
+            <!-- 模块四：多维情感雷达图分析版块 -->
+            <section class="chart-section fade-in-section">
+                <div class="module-title"><h2>情感雷达图</h2></div>
+                <div class="chart-card">
+                    <div id="radar" class="chart-container"></div>
+                    <div class="chart-analysis">
+                        <h3>情感维度分析</h3>
+                        <p>
+                            情感雷达图基于开源情感词表对地域景点进行六个维度的精细化打分。图表采用极细浅灰色蜘蛛网结构作为背景，数据多边形使用云锦主题色系填充。分析结果表明：皇家与政治中心类景点在“家国情怀”和“历史沧桑”维度得分最高，体现出强烈的历史使命感与政治象征意义；自然风景名胜类景点在“自然赞美”和“清幽隐逸”维度表现突出，反映了古人对山水自然的深刻热爱与向往；历史与名人遗迹类景点则在“豪迈壮阔”维度展现出独特的文化气质，彰显了中华民族的精神风骨。
+                        </p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 模块五：布拉德福分布曲线模拟版块 -->
+            <section class="chart-section fade-in-section">
+                <div class="module-title"><h2>楹联空间分布的模拟布拉德福曲线</h2></div>
+                <div class="chart-card">
+                    <div id="bradford" class="chart-container"></div>
+                    <div class="chart-analysis">
+                        <h3>文献计量验证</h3>
+                        <p>
+                            本图表采用半对数坐标系绘制布拉德福分布曲线，用于考察名胜古迹作为空间载体与楹联产出之间的集中—分散关系。横轴为景点楹联数量的排名，纵轴为线性尺度的累计楹联量，背景按布拉德福公式划为核心区、相关区与边缘区三个区段。测算结果显示，核心区以少数名胜集中了约六分之一的楹联总量，集中度显著低于文献计量学中布拉德福定律的典型分布。这一偏离的成因在于：楹联创作门槛远低于学术论文产出，大量边缘景点同样因游客即兴题咏而积累了可观的作品量。换言之，楹联分布并非"核心驱动"，而是呈现出"长尾散布"的格局，反映出大众广泛参与的楹联文化。
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <script>
+        // 网站配色方案（灰棕色系）
+        const SITE_COLORS = [
+            '#8a7e6a',  // 主色
+            '#6b5d4d',  // 深灰棕
+            '#8ba8a0',  // 灰绿
+            '#726654',  // 深色
+            '#a69b8c',  // 浅灰
+            '#4a4a4a',  // 深灰
+            '#94a398',  // tertiary
+            '#cad6cd',  // tertiary-container
+            '#e0d1b4',  // primary-fixed
+            '#dce5e0'   // secondary-container
+        ];
+        
+        const CLASSICAL_COLORS = [
+            '#8B7355',  // 赭石
+            '#7AA898',  // 青瓷
+            '#6B8E6B',  // 黛绿
+            '#CD853F',  // 藤黄
+            '#556B2F',  // 深绿
+            '#8B4513'   // 深棕
+        ];
+
+        let networkChart, sankeyChart, radarChart, bradfordChart;
+        let loadedRadarData = null;
+        let bradfordData = null;
+        let fullSankeyData = null;
+        let selectedRegions = [];
+        const MAX_SELECTED = 7;
+        const DEFAULT_REGIONS = ['北京市', '天津市', '河北省', '山西省', '内蒙古自治区', '辽宁省', '吉林省'];
+        
+        // 规范的省级行政单位列表
+        const VALID_PROVINCES = [
+            '北京市', '天津市', '河北省', '山西省', '内蒙古自治区',
+            '辽宁省', '吉林省', '黑龙江省',
+            '上海市', '江苏省', '浙江省', '安徽省', '福建省', '江西省', '山东省',
+            '河南省', '湖北省', '湖南省',
+            '广东省', '广西壮族自治区', '海南省',
+            '重庆市', '四川省', '贵州省', '云南省', '西藏自治区',
+            '陕西省', '甘肃省', '青海省', '宁夏回族自治区', '新疆维吾尔自治区',
+            '香港特别行政区', '澳门特别行政区', '台湾省'
+        ];
+
+        async function loadRadarData() {
+            try {
+                const response = await fetch('/data/plan3_radar_data.json');
+                const data = await response.json();
+                loadedRadarData = data;
+                return loadedRadarData;
+            } catch (error) {
+                console.error('加载雷达图数据失败:', error);
+                loadedRadarData = [{
+                    name: '默认数据',
+                    value: [5, 5, 5, 5, 5]
+                }];
+                return loadedRadarData;
+            }
+        }
+
+        async function loadBradfordData() {
+            try {
+                const response = await fetch('/data/bradford_data.json');
+                const data = await response.json();
+                bradfordData = data;
+                return bradfordData;
+            } catch (error) {
+                console.error('加载布拉德福数据失败:', error);
+                bradfordData = {
+                    zones_info: {},
+                    curve_data: [
+                        { rank: 1, spot_name: '景点1', couplet_count: 50, cumulative_couplets: 50, zone: 'Zone 1' },
+                        { rank: 2, spot_name: '景点2', couplet_count: 40, cumulative_couplets: 90, zone: 'Zone 1' },
+                        { rank: 3, spot_name: '景点3', couplet_count: 40, cumulative_couplets: 130, zone: 'Zone 1' },
+                        { rank: 4, spot_name: '景点4', couplet_count: 30, cumulative_couplets: 160, zone: 'Zone 1' },
+                        { rank: 5, spot_name: '景点5', couplet_count: 25, cumulative_couplets: 185, zone: 'Zone 1' },
+                        { rank: 6, spot_name: '景点6', couplet_count: 20, cumulative_couplets: 205, zone: 'Zone 1' },
+                        { rank: 7, spot_name: '景点7', couplet_count: 15, cumulative_couplets: 220, zone: 'Zone 1' },
+                        { rank: 8, spot_name: '景点8', couplet_count: 12, cumulative_couplets: 232, zone: 'Zone 1' },
+                        { rank: 9, spot_name: '景点9', couplet_count: 10, cumulative_couplets: 242, zone: 'Zone 1' },
+                        { rank: 10, spot_name: '景点10', couplet_count: 8, cumulative_couplets: 250, zone: 'Zone 1' }
+                    ]
+                };
+                return bradfordData;
+            }
+        }
+
+        function initCharts(radarChartData) {
+            networkChart = echarts.init(document.getElementById('network'));
+            sankeyChart = echarts.init(document.getElementById('sankey'));
+            radarChart = echarts.init(document.getElementById('radar'));
+            bradfordChart = echarts.init(document.getElementById('bradford'));
+
+            // 情感雷达图配置
+            const COLORS = {
+                '皇家与政治中心': '#8B4513',
+                '历史与名人遗迹': '#6b5d4d',
+                '自然风景名胜': '#7AA898',
+                '宗教或其他建筑': '#556B2F'
+            };
+
+            const seriesData = radarChartData.map(item => ({
+                value: item.value,
+                name: item.name,
+                itemStyle: {
+                    color: COLORS[item.name]
+                },
+                areaStyle: {
+                    color: COLORS[item.name],
+                    opacity: 0.25
+                },
+                lineStyle: {
+                    width: 2
+                },
+                symbol: 'circle',
+                symbolSize: 6
+            }));
+
+            const radarOption = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: (params) => {
+                        const indicators = ['豪迈壮阔', '历史沧桑', '清幽隐逸', '家国情怀', '自然赞美'];
+                        let result = `<div style="font-family: Noto Serif SC, serif; padding: 12px; background: rgba(255,255,255,0.95); border-radius: 8px; backdrop-filter: blur(10px); border: 1px solid rgba(138, 126, 106, 0.2);"><strong>${params.name}</strong><br/><br/>`;
+                        params.value.forEach((val, idx) => {
+                            result += `${indicators[idx]}: <strong>${val}</strong><br/>`;
+                        });
+                        result += '</div>';
+                        return result;
+                    },
+                    backgroundColor: 'transparent',
+                    borderColor: 'transparent',
+                    borderWidth: 0,
+                    extraCssText: 'box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);'
+                },
+                legend: {
+                    bottom: 10,
+                    data: radarChartData.map(item => item.name),
+                    textStyle: {
+                        color: '#4a4a4a',
+                        fontFamily: 'Noto Serif SC, serif',
+                        fontSize: 13
+                    },
+                    itemGap: 20
+                },
+                radar: {
+                    shape: 'circle',
+                    indicator: [
+                        { name: '豪迈壮阔', max: 10 },
+                        { name: '历史沧桑', max: 10 },
+                        { name: '清幽隐逸', max: 10 },
+                        { name: '家国情怀', max: 10 },
+                        { name: '自然赞美', max: 10 }
+                    ],
+                    axisName: {
+                        color: '#8a7e6a',
+                        fontFamily: 'Noto Serif SC, serif',
+                        fontSize: 13,
+                        padding: [8, 8]
+                    },
+                    splitArea: {
+                        areaStyle: {
+                            color: ['#faf9f7', '#f5f3f0', '#f0ede8', '#ebe6e0', '#e6e0d8']
+                        }
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#d4cfc7',
+                            width: 1
+                        }
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#d4cfc7'
+                        }
+                    }
+                },
+                series: [{
+                    type: 'radar',
+                    data: seriesData,
+                    emphasis: {
+                        areaStyle: {
+                            opacity: 0.4
+                        },
+                        lineStyle: {
+                            width: 3
+                        }
+                    }
+                }],
+                backgroundColor: '#f7f5f2'
+            };
+
+            // 布拉德福分布曲线配置
+            const bradfordOption = {
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function(params) {
+                        const data = params[0];
+                        const point = bradfordData.curve_data[data.dataIndex];
+                        return `<div style="padding: 12px; background: rgba(255,255,255,0.95); border-radius: 8px; backdrop-filter: blur(10px); border: 1px solid rgba(138, 126, 106, 0.2); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">
+                                    <strong>${point.spot_name}</strong><br/>
+                                    排名: ${point.rank}<br/>
+                                    楹联数: ${point.couplet_count}<br/>
+                                    累积楹联: ${point.cumulative_couplets}<br/>
+                                    区域: ${point.zone}
+                                  </div>`;
+                    },
+                    backgroundColor: 'transparent',
+                    borderColor: 'transparent',
+                    axisPointer: {
+                        type: 'cross',
+                        crossStyle: {
+                            color: '#8a7e6a',
+                            width: 1,
+                            type: 'dashed'
+                        }
+                    }
+                },
+                grid: {
+                    left: '12%',
+                    right: '5%',
+                    bottom: '15%',
+                    top: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'log',
+                    name: '景点排名（对数尺度）',
+                    nameLocation: 'middle',
+                    nameGap: 35,
+                    nameTextStyle: {
+                        color: '#4a4a4a',
+                        fontFamily: 'Noto Serif SC, serif'
+                    },
+                    min: 1,
+                    max: 1200,
+                    axisLabel: {
+                        color: '#4a4a4a',
+                        fontFamily: 'Manrope, sans-serif'
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#c9c5c0'
+                        }
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#ebe6e0',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '累积楹联数量',
+                    nameLocation: 'middle',
+                    nameGap: 55,
+                    nameTextStyle: {
+                        color: '#4a4a4a',
+                        fontFamily: 'Noto Serif SC, serif'
+                    },
+                    min: 0,
+                    max: 2400,
+                    axisLabel: {
+                        color: '#4a4a4a',
+                        fontFamily: 'Manrope, sans-serif'
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#c9c5c0'
+                        }
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#ebe6e0',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                series: [{
+                    name: '累积楹联数',
+                    type: 'line',
+                    smooth: true,
+                    data: bradfordData.curve_data.map(d => [d.rank, d.cumulative_couplets]),
+                    lineStyle: {
+                        color: '#8B7355',
+                        width: 3,
+                        shadowColor: 'rgba(139, 115, 85, 0.3)',
+                        shadowBlur: 10
+                    },
+                    itemStyle: {
+                        color: '#8B7355',
+                        borderColor: '#ffffff',
+                        borderWidth: 2,
+                        symbolSize: 6
+                    },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(139, 115, 85, 0.25)' },
+                                { offset: 1, color: 'rgba(139, 115, 85, 0.03)' }
+                            ]
+                        }
+                    },
+                    emphasis: {
+                        lineStyle: {
+                            width: 4
+                        },
+                        itemStyle: {
+                            symbolSize: 8
+                        }
+                    }
+                }],
+                backgroundColor: '#f7f5f2'
+            };
+
+            radarChart.setOption(radarOption);
+            bradfordChart.setOption(bradfordOption);
+        }
+
+        async function loadNetworkData() {
+            try {
+                const [nodesRes, edgesRes] = await Promise.all([
+                    fetch('/data/plan1_nodes.csv'),
+                    fetch('/data/plan1_edges.csv')
+                ]);
+
+                const nodesText = await nodesRes.text();
+                const edgesText = await edgesRes.text();
+
+                const nodesData = Papa.parse(nodesText, { header: true }).data;
+                const edgesData = Papa.parse(edgesText, { header: true }).data;
+
+                const seenIds = new Set();
+                const uniqueNodes = [];
+                for (const node of nodesData) {
+                    if (node.Id && !seenIds.has(node.Id)) {
+                        seenIds.add(node.Id);
+                        uniqueNodes.push(node);
+                    }
+                }
+
+                const uniqueCategories = [...new Set(uniqueNodes.map(node => node.Category).filter(c => c))];
+
+                const chartNodes = uniqueNodes.map((node) => ({
+                    id: node.Id,
+                    name: node.Id,
+                    value: node.SymbolSize,
+                    category: uniqueCategories.indexOf(node.Category),
+                    symbolSize: Math.sqrt(parseInt(node.SymbolSize || 1)) * 5 + 10
+                }));
+
+                const chartEdges = edgesData
+                    .filter(edge => seenIds.has(edge.Source) && seenIds.has(edge.Target))
+                    .map(edge => ({
+                        source: edge.Source,
+                        target: edge.Target,
+                        value: edge.Weight,
+                        lineStyle: {
+                            width: Math.max(1, Math.sqrt(parseInt(edge.Weight || 1)) * 1.5),
+                            curveness: 0.2
+                        }
+                    }));
+
+                const chartCategories = uniqueCategories.map((category) => ({
+                    name: category
+                }));
+
+                const networkOption = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: (params) => {
+                            if (params.dataType === 'node') {
+                                const categoryName = uniqueCategories[params.data.category];
+                                return `<div style="padding: 12px; background: rgba(255,255,255,0.95); border-radius: 8px; backdrop-filter: blur(10px); border: 1px solid rgba(138, 126, 106, 0.2); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);"><strong>【${categoryName}】</strong><br/>独特意象：${params.data.name}<br/>频次：${params.data.value}</div>`;
+                            } else if (params.dataType === 'edge') {
+                                return `<div style="padding: 12px; background: rgba(255,255,255,0.95); border-radius: 8px; backdrop-filter: blur(10px); border: 1px solid rgba(138, 126, 106, 0.2); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">${params.data.source} 与 ${params.data.target}<br/>共现 ${params.data.value} 次</div>`;
+                            }
+                        },
+                        backgroundColor: 'transparent',
+                        borderColor: 'transparent',
+                        borderWidth: 0
+                    },
+                    legend: {
+                        data: chartCategories.map(c => c.name),
+                        orient: 'vertical',
+                        right: 20,
+                        top: 'center',
+                        textStyle: {
+                            fontSize: 12,
+                            color: '#4a4a4a',
+                            fontFamily: 'Noto Serif SC, serif'
+                        },
+                        itemGap: 10
+                    },
+                    series: [{
+                        type: 'graph',
+                        layout: 'force',
+                        data: chartNodes,
+                        links: chartEdges,
+                        categories: chartCategories,
+                        roam: true,
+                        label: {
+                            show: true,
+                            position: 'right',
+                            fontSize: 11,
+                            color: '#4a4a4a',
+                            fontFamily: 'Noto Serif SC, serif'
+                        },
+                        lineStyle: {
+                            color: 'source',
+                            curveness: 0.2,
+                            opacity: 0.5
+                        },
+                        emphasis: {
+                            focus: 'adjacency',
+                            lineStyle: {
+                                opacity: 0.9
+                            }
+                        },
+                        force: {
+                            repulsion: 200,
+                            edgeLength: 80,
+                            gravity: 0.1
+                        },
+                        itemStyle: {
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }
+                    }],
+                    color: CLASSICAL_COLORS,
+                    backgroundColor: '#f7f5f2'
+                };
+
+                networkChart.setOption(networkOption);
+            } catch (error) {
+                console.error('加载网络数据失败:', error);
+                networkChart.setOption({
+                    title: { text: '数据加载失败', left: 'center', top: 'center' }
+                });
+            }
+        }
+
+        // 显示/隐藏加载状态
+        function showLoading(show) {
+            const loadingEl = document.getElementById('sankey-loading');
+            if (loadingEl) {
+                loadingEl.style.display = show ? 'flex' : 'none';
+            }
+        }
+
+        // 获取中文首字母（简化版，只用于排序）
+        function getFirstChar(str) {
+            // 对于我们的省份列表，直接使用字符比较即可
+            return str;
+        }
+
+        // 按规则排序省份：北京首位，其他按字母排序
+        function sortProvinces(provinces) {
+            const beijing = provinces.find(p => p === '北京市');
+            const others = provinces.filter(p => p !== '北京市');
+            
+            // 对其他省份按中文名称排序
+            others.sort((a, b) => a.localeCompare(b, 'zh'));
+            
+            if (beijing) {
+                return [beijing, ...others];
+            }
+            return others;
+        }
+
+        // 从数据中筛选有效的省份，同时处理可能的名称匹配
+        function getValidProvincesFromData(data) {
+            // 从数据中提取所有节点名称
+            const allNodeNames = new Set();
+            data.nodes.forEach(node => {
+                allNodeNames.add(node.name);
+            });
+            
+            // 找出在数据中实际存在的省份
+            // 需要处理可能的名称变体（如"北京" vs "北京市"）
+            const existingProvinces = [];
+            
+            VALID_PROVINCES.forEach(province => {
+                // 检查是否有完全匹配
+                if (allNodeNames.has(province)) {
+                    existingProvinces.push(province);
+                } else {
+                    // 检查是否有简化版匹配（如"北京"匹配"北京市"）
+                    const shortName = province.replace('市', '').replace('省', '').replace('自治区', '').replace('特别行政区', '');
+                    const matchedNode = Array.from(allNodeNames).find(name => 
+                        name.includes(shortName) && !name.includes('高频') && !name.includes('中频') && !name.includes('低频')
+                    );
+                    if (matchedNode) {
+                        existingProvinces.push(province);
+                    }
+                }
+            });
+            
+            return sortProvinces(existingProvinces);
+        }
+
+        // 获取省份在数据中的实际名称
+        function getActualProvinceName(province) {
+            if (!fullSankeyData) return province;
+            
+            // 首先检查完全匹配
+            const exactMatch = fullSankeyData.nodes.find(n => n.name === province);
+            if (exactMatch) return province;
+            
+            // 检查简化版本匹配
+            const shortName = province.replace('市', '').replace('省', '').replace('自治区', '').replace('特别行政区', '');
+            const matchedNode = fullSankeyData.nodes.find(n => 
+                n.name.includes(shortName) && !n.name.includes('高频') && !n.name.includes('中频') && !n.name.includes('低频')
+            );
+            
+            return matchedNode ? matchedNode.name : province;
+        }
+
+        // 初始化地区选择下拉菜单
+        function initRegionSelector(provinces) {
+            const select = document.getElementById('region-select');
+            if (!select) return;
+            
+            // 清空现有选项
+            select.innerHTML = '';
+            
+            // 添加提示选项
+            const promptOption = document.createElement('option');
+            promptOption.value = '';
+            promptOption.textContent = '-- 请选择地区 --';
+            select.appendChild(promptOption);
+            
+            // 添加省份选项
+            provinces.forEach(province => {
+                const option = document.createElement('option');
+                option.value = province;
+                option.textContent = province;
+                select.appendChild(option);
+            });
+            
+            // 添加事件监听器
+            select.addEventListener('change', handleRegionSelect);
+        }
+
+        // 处理地区选择
+        function handleRegionSelect(event) {
+            const selectedValue = event.target.value;
+            const select = event.target;
+            
+            if (selectedValue && !selectedRegions.includes(selectedValue)) {
+                if (selectedRegions.length < MAX_SELECTED) {
+                    selectedRegions.push(selectedValue);
+                    updateSelectedRegionsDisplay();
+                    updateSankeyByRegions();
+                } else {
+                    alert(`最多只能选择${MAX_SELECTED}个地区`);
+                }
+            }
+            
+            // 重置选择框
+            select.value = '';
+        }
+
+        // 移除地区
+        function removeRegion(province) {
+            selectedRegions = selectedRegions.filter(r => r !== province);
+            updateSelectedRegionsDisplay();
+            updateSankeyByRegions();
+        }
+
+        // 更新已选地区显示
+        function updateSelectedRegionsDisplay() {
+            const container = document.getElementById('selected-regions');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            selectedRegions.forEach(province => {
+                const tag = document.createElement('div');
+                tag.className = 'selected-region-tag';
+                tag.innerHTML = `
+                    <span>${province}</span>
+                    <button class="remove-btn" onclick="removeRegion('${province}')">×</button>
+                `;
+                container.appendChild(tag);
+            });
+        }
+
+        // 根据选中的地区更新桑基图
+        function updateSankeyByRegions() {
+            if (!fullSankeyData) {
+                console.error('桑基图数据未加载');
+                return;
+            }
+            
+            // 如果没有选择地区，使用默认
+            if (selectedRegions.length === 0) {
+                selectedRegions = [...DEFAULT_REGIONS];
+                updateSelectedRegionsDisplay();
+            }
+            
+            showLoading(true);
+            
+            // 使用setTimeout让加载动画有时间显示
+            setTimeout(() => {
+                // 获取实际在数据中的省份名称
+                const targetRegions = selectedRegions.map(r => getActualProvinceName(r));
+                
+                // 筛选数据
+                const filteredNodes = [];
+                const filteredLinks = [];
+                const nodeSet = new Set();
+                
+                // 首先添加目标地区节点
+                fullSankeyData.nodes.forEach(node => {
+                    if (targetRegions.includes(node.name)) {
+                        filteredNodes.push(node);
+                        nodeSet.add(node.name);
+                    }
+                });
+                
+                // 然后添加相关的意象节点和链接
+                fullSankeyData.links.forEach(link => {
+                    if (targetRegions.includes(link.source)) {
+                        // 检查目标节点是否已存在，不存在则添加
+                        if (!nodeSet.has(link.target)) {
+                            const targetNode = fullSankeyData.nodes.find(n => n.name === link.target);
+                            if (targetNode) {
+                                filteredNodes.push(targetNode);
+                                nodeSet.add(link.target);
+                            }
+                        }
+                        filteredLinks.push(link);
+                    }
+                });
+                
+                // 如果没有数据，显示提示
+                if (filteredNodes.length === 0 || filteredLinks.length === 0) {
+                    const emptyOption = {
+                        title: { 
+                            text: '所选地区暂无数据', 
+                            left: 'center', 
+                            top: 'center',
+                            textStyle: {
+                                fontFamily: 'Noto Serif SC, serif',
+                                color: '#8a7e6a'
+                            }
+                        }
+                    };
+                    sankeyChart.setOption(emptyOption);
+                    showLoading(false);
+                    return;
+                }
+                
+                // 更新桑基图
+                const sankeyOption = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: function(params) {
+                            return `<div style="padding: 12px; background: rgba(255,255,255,0.95); border-radius: 8px; backdrop-filter: blur(10px); border: 1px solid rgba(138, 126, 106, 0.2); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);">${params.name}: ${params.value}</div>`;
+                        },
+                        backgroundColor: 'transparent',
+                        borderColor: 'transparent'
+                    },
+                    grid: {
+                        top: 40,
+                        bottom: 40,
+                        left: 80,
+                        right: 80
+                    },
+                    series: [{
+                        type: 'sankey',
+                        data: filteredNodes,
+                        links: filteredLinks,
+                        emphasis: {
+                            focus: 'adjacency'
+                        },
+                        nodeWidth: 12,
+                        nodeGap: 15,
+                        layoutIterations: 200,
+                        draggable: true,
+                        lineStyle: {
+                            color: 'source',
+                            curveness: 0.3,
+                            opacity: 0.35
+                        },
+                        label: {
+                            fontSize: 11,
+                            color: '#4a4a4a',
+                            fontFamily: 'Noto Serif SC, serif',
+                            padding: [3, 8]
+                        },
+                        emphasis: {
+                            lineStyle: {
+                                opacity: 0.6
+                            }
+                        }
+                    }],
+                    color: CLASSICAL_COLORS
+                };
+                
+                sankeyChart.setOption(sankeyOption, true);
+                showLoading(false);
+            }, 100);
+        }
+
+        async function loadSankeyData() {
+            try {
+                showLoading(true);
+                const res = await fetch('/data/plan2_sankey_data.json');
+                fullSankeyData = await res.json();
+                
+                // 获取有效的省份列表
+                const provinces = getValidProvincesFromData(fullSankeyData);
+                
+                // 初始化地区选择器
+                initRegionSelector(provinces);
+                
+                // 默认显示默认地区
+                selectedRegions = [...DEFAULT_REGIONS];
+                updateSelectedRegionsDisplay();
+                updateSankeyByRegions();
+            } catch (error) {
+                console.error('加载桑基图数据失败:', error);
+                sankeyChart.setOption({
+                    title: { text: '数据加载失败', left: 'center', top: 'center' }
+                });
+                showLoading(false);
+            }
+        }
+
+        // 页面加载动画
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, observerOptions);
+
+        // 并行加载所有数据
+        Promise.all([
+            loadRadarData(),
+            loadBradfordData()
+        ]).then(() => {
+            initCharts(loadedRadarData);
+            loadNetworkData();
+            loadSankeyData();
+            
+            // 观察所有需要动画的元素
+            document.querySelectorAll('.fade-in-section').forEach(section => observer.observe(section));
+        });
+
+        // 滚动进度条
+        function updateProgressBar() {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrollPercent = (scrollTop / scrollHeight) * 100;
+            const progressBar = document.getElementById('progressBar');
+            if (progressBar) {
+                progressBar.style.width = scrollPercent + '%';
+            }
+        }
+        
+        window.addEventListener('scroll', updateProgressBar);
+        updateProgressBar();
+        
+        window.addEventListener('resize', function() {
+            networkChart && networkChart.resize();
+            sankeyChart && sankeyChart.resize();
+            radarChart && radarChart.resize();
+            bradfordChart && bradfordChart.resize();
+        });
+    </script>
+</body>
+</html>

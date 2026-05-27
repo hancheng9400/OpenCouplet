@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高频意象词云图</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Serif:wght@400;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #f4f1f0;
+            --bg-card: #ffffff;
+            --color-primary: #1a365d;
+            --color-accent: #8b4513;
+            --color-text: #4a4a4a;
+            --color-text-light: #8a7e6a;
+            --color-divider: #e0e0e0;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --radius-card: 16px;
+            --transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            --color-grain-1: #8a7e6a;
+            --color-grain-2: #8ba8a0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            background-color: var(--bg-base);
+            color: var(--color-text);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50%, rgba(138, 126, 106, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20px;
+            right: -20px;
+            width: 384px;
+            height: 384px;
+            border-radius: 9999px;
+            filter: blur(120px);
+            background-color: rgba(139, 168, 160, 0.1);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.visible { opacity: 1; transform: translateY(0); }
+        .fixed-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(138, 126, 106, 0.3);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-primary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .progress-bar {
+            position: absolute;
+            bottom: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            transition: width 0.3s ease;
+        }
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+        .breadcrumbs span { opacity: 0.5; }
+        .breadcrumbs a {
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+        .breadcrumbs a:hover { opacity: 0.7; }
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 40px 60px;
+        }
+        .module-intro {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 60px 80px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+        .intro-title { flex: 1; }
+        .intro-title h1 {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--color-primary);
+            line-height: 1.3;
+            letter-spacing: 0.02em;
+        }
+        .intro-title h1 .subtitle {
+            display: block;
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--color-accent);
+            margin-top: 12px;
+        }
+        .intro-formula {
+            flex: 0 0 auto;
+            max-width: 400px;
+            background: linear-gradient(135deg, rgba(26, 54, 93, 0.03), rgba(200, 16, 46, 0.03));
+            border-radius: 12px;
+            padding: 30px 35px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .formula-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-light);
+            margin-bottom: 16px;
+        }
+        .formula-content {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--color-primary);
+            text-align: center;
+            padding: 16px 0;
+            border-top: 1px solid var(--color-divider);
+            border-bottom: 1px solid var(--color-divider);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .formula-desc {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--color-text-light);
+        }
+        .module-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .module-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: var(--color-primary);
+            border-radius: 2px;
+        }
+        .module-title h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 20px;
+            margin-bottom: 40px;
+        }
+        .chart-card.high { min-height: 800px; }
+        .chart-main {
+            width: 100%;
+            height: 750px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .chart-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .chart-annotation {
+            display: flex;
+            padding-left: 20px;
+            border-left: 3px solid var(--color-accent);
+            background: linear-gradient(90deg, rgba(139, 69, 19, 0.03), transparent);
+            padding: 20px 25px;
+            border-radius: 0 12px 12px 0;
+        }
+        .annotation-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--color-text);
+        }
+        .annotation-text strong {
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .data-table thead th {
+            background-color: rgba(138, 126, 106, 0.05);
+            color: var(--color-primary);
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--color-primary);
+        }
+        .data-table tbody td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--color-divider);
+        }
+        .data-table tbody tr:nth-child(even) {
+            background-color: rgba(138, 126, 106, 0.02);
+        }
+        .data-table tbody tr:hover {
+            background-color: rgba(139, 69, 19, 0.05);
+        }
+        .highlight-number {
+            color: var(--color-accent);
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .category-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--color-primary), rgba(26, 54, 93, 0.8));
+            color: white;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .category-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 30px;
+            transition: var(--transition-smooth);
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+        .category-title {
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+        .category-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--color-text);
+        }
+        .category-tags {
+            margin-top: 16px;
+        }
+        .category-tags .tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--color-primary), rgba(26, 54, 93, 0.8));
+            color: white;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin: 4px;
+        }
+        .category-tags .tag.accent {
+            background: linear-gradient(135deg, var(--color-accent), rgba(139, 69, 19, 0.8));
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .summary-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 50px 60px;
+            margin-bottom: 40px;
+        }
+        .summary-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--color-divider);
+        }
+        .summary-deco {
+            width: 60px; height: 60px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .summary-deco svg { width: 30px; height: 30px; stroke: white; stroke-width: 1.5; }
+        .summary-title { flex: 1; }
+        .summary-title h2 { font-size: 28px; font-weight: 700; color: var(--color-primary); margin-bottom: 8px; }
+        .summary-title .highlight-box {
+            font-size: 18px;
+            font-weight: 300;
+            color: var(--color-text);
+            background: rgba(138, 126, 106, 0.05);
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .summary-items {
+            list-style: none;
+        }
+        .summary-item {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--color-divider);
+            display: flex;
+            gap: 24px;
+        }
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+        .summary-num {
+            font-family: 'Manrope', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: rgba(138, 126, 106, 0.15);
+            flex-shrink: 0;
+            width: 60px;
+        }
+        .summary-text {
+            flex: 1;
+        }
+        .summary-text h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 12px;
+        }
+        .summary-text p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--color-text);
+        }
+        .fixed-extra-circle {
+            position: fixed;
+            top: 20px;
+            left: -20px;
+            width: 256px;
+            height: 256px;
+            border-radius: 9999px;
+            filter: blur(100px);
+            background-color: rgba(138, 126, 106, 0.1);
+            pointer-events: none;
+            z-index: -1;
+        }
+        @media (max-width: 1200px) {
+            .module-intro { flex-direction: column; padding: 40px; }
+            .intro-formula { max-width: 100%; width: 100%; }
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .nav-content { padding: 12px 20px; }
+            .main-container { padding: 80px 20px 40px; }
+            .intro-title h1 { font-size: 28px; }
+            .intro-title h1 .subtitle { font-size: 20px; }
+            .module-intro { padding: 30px 25px; }
+            .chart-card { padding: 25px; }
+            .summary-card { padding: 30px 25px; }
+            .summary-header { flex-direction: column; }
+            .summary-item { flex-direction: column; gap: 12px; }
+            .summary-num { width: auto; }
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="fixed-nav">
+        <div class="nav-content">
+            <div class="breadcrumbs">
+                <a href="/">首页</a><span>/</span>
+                <a href="/pages/高频意象词云图.html">意象分析</a><span>/</span>
+                <span>词云图</span>
+            </div>
+            <div class="nav-title">OpenCouplet · 联脉</div>
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </nav>
+
+    <main class="main-container">
+        <section class="module-intro fade-in-section">
+            <div class="intro-title">
+                <h1>高频意象词云图<span class="subtitle">中国名胜古迹楹联意象分析</span></h1>
+            </div>
+            <div class="intro-formula">
+                <div class="formula-title">Overview</div>
+                <div class="formula-content">字体大小代表出现频率<br>越大的词汇表示在楹联中使用越频繁</div>
+                <div class="formula-desc">
+                    本词云图展示了名胜古迹楹联中最常使用的意象词汇，基于《中国名胜古迹新楹联选萃》收录的楹联文本分析生成，直观呈现了传统文化中的审美偏好和意象选择。
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>词云可视化展示</h2></div>
+            <div class="chart-card high">
+                <div class="chart-main">
+                    <img src="../classical_wordcloud.png" alt="高频意象词云图">
+                </div>
+                <div class="chart-annotation">
+                    <p class="annotation-text">
+                        <strong>自然意象</strong>（月、云、山、水）占比最高，体现了中国人对自然的热爱和敬畏，以及"天人合一"的哲学思想。自然不仅是观赏对象，更是情感寄托和精神家园。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>高频意象 TOP30</h2></div>
+            <div class="chart-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>意象词汇</th>
+                            <th>类别</th>
+                            <th>特征分析</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td><span class="highlight-number">月</span></td>
+                            <td><span class="category-tag">自然天象</span></td>
+                            <td>月亮是中国文学中最经典的意象，象征思乡、团圆、高洁等多重情感</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td><span class="highlight-number">神州</span></td>
+                            <td><span class="category-tag">地理/国家</span></td>
+                            <td>对中国的美称，体现强烈的家国情怀和民族自豪感</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td><span class="highlight-number">云</span></td>
+                            <td><span class="category-tag">自然天象</span></td>
+                            <td>云彩变幻多姿，象征自由、飘逸、神秘，是山水景观的重要组成</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td><span class="highlight-number">明月</span></td>
+                            <td><span class="category-tag">自然天象</span></td>
+                            <td>明月意象更强调月色之美，常用于营造宁静、清幽的意境</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td><span class="highlight-number">山</span></td>
+                            <td><span class="category-tag">自然地理</span></td>
+                            <td>山川是名胜古迹的载体，象征稳重、崇高、永恒</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td><span class="highlight-number">日月</span></td>
+                            <td><span class="category-tag">自然天象</span></td>
+                            <td>日月并称，象征光明、永恒、时间流逝，也指代天地宇宙</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td><span class="highlight-number">英雄</span></td>
+                            <td><span class="category-tag">人物/精神</span></td>
+                            <td>歌颂历史英雄人物，表达对英雄气概的崇敬和追思</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td><span class="highlight-number">天</span></td>
+                            <td><span class="category-tag">自然天象</span></td>
+                            <td>天空、苍天，象征广阔、高远、命运、天道</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td><span class="highlight-number">水</span></td>
+                            <td><span class="category-tag">自然地理</span></td>
+                            <td>水流灵动，象征智慧、变化、财富，与山共同构成山水文化</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td><span class="highlight-number">江山</span></td>
+                            <td><span class="category-tag">地理/国家</span></td>
+                            <td>江河山岳，代指国家疆土，表达对祖国山河的热爱</td>
+                        </tr>
+                        <tr>
+                            <td>11</td>
+                            <td><span class="highlight-number">春风</span></td>
+                            <td><span class="category-tag">自然物象</span></td>
+                            <td>春天的风，象征生机、温暖、希望、美好时光</td>
+                        </tr>
+                        <tr>
+                            <td>12</td>
+                            <td><span class="highlight-number">楼</span></td>
+                            <td><span class="category-tag">建筑景观</span></td>
+                            <td>楼阁建筑，是名胜古迹的重要组成，象征文化底蕴</td>
+                        </tr>
+                        <tr>
+                            <td>13</td>
+                            <td><span class="highlight-number">峰</span></td>
+                            <td><span class="category-tag">自然地理</span></td>
+                            <td>山峰，象征险峻、崇高、壮观，是山岳景观的核心</td>
+                        </tr>
+                        <tr>
+                            <td>14</td>
+                            <td><span class="highlight-number">青山</span></td>
+                            <td><span class="category-tag">自然地理</span></td>
+                            <td>翠绿的山峦，象征生机、永恒、秀美，是山水诗的常见意象</td>
+                        </tr>
+                        <tr>
+                            <td>15</td>
+                            <td><span class="highlight-number">诗</span></td>
+                            <td><span class="category-tag">文化艺术</span></td>
+                            <td>诗歌，代表文学才华、文化传承、文人情怀</td>
+                        </tr>
+                        <tr>
+                            <td>16</td>
+                            <td><span class="highlight-number">雄关</span></td>
+                            <td><span class="category-tag">建筑景观</span></td>
+                            <td>雄伟的关隘，象征险峻、坚固、历史沧桑</td>
+                        </tr>
+                        <tr>
+                            <td>17</td>
+                            <td><span class="highlight-number">乾坤</span></td>
+                            <td><span class="category-tag">哲学/宇宙</span></td>
+                            <td>天地阴阳，象征宇宙、世界、大局、格局</td>
+                        </tr>
+                        <tr>
+                            <td>18</td>
+                            <td><span class="highlight-number">长城</span></td>
+                            <td><span class="category-tag">建筑景观</span></td>
+                            <td>中国的象征，代表伟大、坚韧、历史、民族精神</td>
+                        </tr>
+                        <tr>
+                            <td>19</td>
+                            <td><span class="highlight-number">大江</span></td>
+                            <td><span class="category-tag">自然地理</span></td>
+                            <td>大江大河，象征壮阔、奔腾、历史长河</td>
+                        </tr>
+                        <tr>
+                            <td>20</td>
+                            <td><span class="highlight-number">风光</span></td>
+                            <td><span class="category-tag">景观描述</span></td>
+                            <td>风景、景色，概括性地赞美名胜古迹的美丽风光</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>意象分类解读</h2></div>
+            <div class="category-grid">
+                <div class="category-card">
+                    <div class="category-title">自然天象类</div>
+                    <div class="category-content">
+                        这类意象构成了楹联的"天人合一"思想基础。日月星辰、风云雨雪，不仅是自然景观的组成，更是文人表达情感、寄托理想的载体。月亮意象的高频出现，体现了中国人对故乡、亲人的深切思念，以及对美好时光的珍视。
+                    </div>
+                    <div class="category-tags">
+                        <span class="tag accent">日月</span>
+                        <span class="tag">春风</span>
+                        <span class="tag accent">烟波</span>
+                        <span class="tag">紫气</span>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">山水地理类</div>
+                    <div class="category-content">
+                        山水是名胜古迹的自然依托，也是中国传统文化的重要符号。山的稳重、水的灵动，构成了中国人理想人格的象征。江山意象则将自然景观升华为家国情怀，表达对祖国大好河山的热爱与守护。
+                    </div>
+                    <div class="category-tags">
+                        <span class="tag">长江</span>
+                        <span class="tag accent">衡岳</span>
+                        <span class="tag">松涛</span>
+                        <span class="tag accent">玉垒</span>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">建筑景观类</div>
+                    <div class="category-content">
+                        建筑是人类文明的结晶，也是名胜古迹的核心组成。从雄伟的长城到精美的亭台楼阁，这些建筑不仅具有实用价值，更承载着历史记忆和文化传承。它们见证了王朝更迭、历史变迁，是活着的文化遗产。
+                    </div>
+                    <div class="category-tags">
+                        <span class="tag accent">宝塔</span>
+                        <span class="tag">雄关</span>
+                        <span class="tag accent">长城</span>
+                        <span class="tag">草堂</span>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">家国情怀类</div>
+                    <div class="category-content">
+                        这类意象体现了楹联文化中强烈的爱国主义精神和民族自豪感。从对神州大地的赞美，到对英雄人物的歌颂，再到对历史忠魂的追思，无不展现出中国人深沉的家国情怀和对民族精神的传承。
+                    </div>
+                    <div class="category-tags">
+                        <span class="tag">神州</span>
+                        <span class="tag accent">英雄</span>
+                        <span class="tag">中华</span>
+                        <span class="tag accent">忠魂</span>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">植物意象类</div>
+                    <div class="category-content">
+                        植物意象在中国文化中具有独特的象征意义。梅花的高洁、松的坚韧、竹的正直、荷的清雅，这些植物不仅是自然景观的点缀，更是人格理想的化身。它们体现了中国人对高尚品格的追求和赞美。
+                    </div>
+                    <div class="category-tags">
+                        <span class="tag accent">梅花</span>
+                        <span class="tag">翠竹</span>
+                        <span class="tag accent">苍松</span>
+                        <span class="tag">芙蓉</span>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">历史文化类</div>
+                    <div class="category-content">
+                        这类意象体现了楹联文化深厚的历史感。从对历史的反思，到对文化的传承，再到对时光流逝的感慨，这些词汇让楹联超越了单纯的风景描写，具有了更深层次的文化内涵和历史厚重感。
+                    </div>
+                    <div class="category-tags">
+                        <span class="tag">千秋</span>
+                        <span class="tag accent">翰墨</span>
+                        <span class="tag">青史</span>
+                        <span class="tag accent">帝业</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>文化特征深度总结</h2></div>
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-deco">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="summary-title">
+                        <h2>楹联意象的文化内涵解读</h2>
+                        <div class="highlight-box">从意象分析到文化特征的学术总结</div>
+                    </div>
+                </div>
+                <ul class="summary-items">
+                    <li class="summary-item">
+                        <div class="summary-num">01</div>
+                        <div class="summary-text">
+                            <h3>天人合一的自然观</h3>
+                            <p>自然意象（月、云、山、水）占比最高，体现了中国人对自然的热爱和敬畏，以及"天人合一"的哲学思想。自然不仅是观赏对象，更是情感寄托和精神家园。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">02</div>
+                        <div class="summary-text">
+                            <h3>深沉的家国情怀</h3>
+                            <p>神州、英雄、江山、中华等意象频繁出现，表达了强烈的民族自豪感和家国情怀，这是名胜古迹楹联的核心精神内涵之一。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">03</div>
+                        <div class="summary-text">
+                            <h3>厚重的历史感</h3>
+                            <p>古今、青史、春秋、千古等词汇，体现了对历史的反思和对文化传承的重视。楹联不仅写景，更是在诉说历史、传承文化。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">04</div>
+                        <div class="summary-text">
+                            <h3>高尚的人格追求</h3>
+                            <p>通过梅、松、竹、荷等植物意象，以及英雄、丹心、浩气等词汇，表达了对高尚品格和理想人格的赞美与追求。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">05</div>
+                        <div class="summary-text">
+                            <h3>独特的审美追求</h3>
+                            <p>青山、碧水、明月、春风等意象，展现了中国人独特的审美趣味——追求清新、雅致、自然、含蓄的美学境界。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">06</div>
+                        <div class="summary-text">
+                            <h3>文化的传承创新</h3>
+                            <p>词云既包含经典的传统意象，也有对时代精神的表达，体现了楹联文化在传承中创新、在创新中发展的生命力。</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <div class="fixed-extra-circle"></div>
+
+    <script>
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, observerOptions);
+        document.querySelectorAll('.fade-in-section').forEach(section => observer.observe(section));
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        });
+    </script>
+</body>
+</html>

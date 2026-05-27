@@ -1,0 +1,72 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: "class",
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      "colors": {
+              "surface-container": "#e0dbd9",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed-variant": "#5d4201",
+              "on-primary-container": "#3d3425",
+              "outline-variant": "#c9c5c0",
+              "tertiary-fixed": "#d5e7da",
+              "on-tertiary-container": "#2f3f36",
+              "background": "#f4f1f0",
+              "on-surface": "#4a4a4a",
+              "secondary-container": "#dce5e0",
+              "on-tertiary-fixed": "#101f17",
+              "on-tertiary-fixed-variant": "#3b4a41",
+              "primary-fixed-dim": "#8a7e6a",
+              "primary-container": "#e8e1d5",
+              "on-secondary-container": "#3d504a",
+              "surface-container-lowest": "#ffffff",
+              "on-secondary": "#2d443e",
+              "on-error": "#ffffff",
+              "on-surface-variant": "#6b6b6b",
+              "on-primary-fixed": "#261900",
+              "secondary-fixed-dim": "#a4d0c1",
+              "surface-variant": "#e5e2e1",
+              "tertiary-fixed-dim": "#b9cbbe",
+              "surface-dim": "#e5e2e1",
+              "surface-tint": "#8a7e6a",
+              "tertiary": "#94a398",
+              "surface-container-low": "#ede9e7",
+              "secondary": "#8ba8a0",
+              "primary-fixed": "#e0d1b4",
+              "on-secondary-fixed": "#002019",
+              "on-primary": "#ffffff",
+              "secondary-fixed": "#c0ecdc",
+              "outline": "#8a8782",
+              "inverse-primary": "#e9c176",
+              "error": "#b3261e",
+              "surface-container-highest": "#e5e2e1",
+              "surface": "#f4f1f0",
+              "error-container": "#f9dedc",
+              "surface-container-high": "#e8e4e2",
+              "on-error-container": "#410002",
+              "tertiary-container": "#cad6cd",
+              "surface-bright": "#fcfaf9",
+              "inverse-on-surface": "#f4f1f0",
+              "primary": "#8a7e6a",
+              "on-secondary-fixed-variant": "#254e43",
+              "on-background": "#4a4a4a"
+      },
+      "borderRadius": {
+              "DEFAULT": "0.125rem",
+              "lg": "0.25rem",
+              "xl": "0.5rem",
+              "full": "0.75rem"
+      },
+      "fontFamily": {
+              "headline": ["Noto Serif SC", "Noto Serif", "serif"],
+              "body": ["Manrope", "sans-serif"],
+              "label": ["Manrope", "sans-serif"]
+      }
+    },
+  },
+  plugins: [],
+}

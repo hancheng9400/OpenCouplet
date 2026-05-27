@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    background-color: #f4f1f0;
+    color: #4a4a4a;
+}
+.archival-grain {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuAbZA8i2bjw2uuUbb7cm2ZIxKim_fv1VTu6PHTMLfEEzeNUzHF_YuJBWq8yGmLsKRRrGu211HOBXRa1OuB1EBF9u4NXThsa0-AdmdY61TYyu0usZKWs7TqwgQuRL3cMhxSJes2mOwpTjTDxyCDobr2-qk2PKdru-EMVgxwFpDyGja354dgW4vq2i-OrmRWo5xvGBZ5OPHRIPjL69PO6B1iKLJFKMQrRsV8TFGMoXm7ICr-k9Aax908twfVjSMcYqeB4Ug3T8CsJaJY);
+    opacity: 0.03;
+    mix-blend-mode: multiply;
+}
+.silk-texture {
+    background: radial-gradient(circle at 50%, rgba(138, 126, 106, 0.05) 0%, transparent 70%)
+}
+.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
+}
+
+@keyframes inkRise {
+    0% {
+        transform: translateY(0) scale(1) translateZ(0);
+        opacity: 0;
+    }
+    8% {
+        opacity: var(--ink-peak, 0.12);
+    }
+    55% {
+        opacity: calc(var(--ink-peak, 0.12) * 0.65);
+    }
+    100% {
+        transform: translateY(-105vh) scale(0.25) translateZ(-500px);
+        opacity: 0;
+    }
+}
+
+@keyframes inkDrift {
+    0% {
+        transform: translateX(0) translateY(0) rotate(0deg);
+    }
+    25% {
+        transform: translateX(12px) translateY(-26vh) rotate(2deg);
+    }
+    50% {
+        transform: translateX(-8px) translateY(-52vh) rotate(-1deg);
+    }
+    75% {
+        transform: translateX(6px) translateY(-78vh) rotate(1deg);
+    }
+    100% {
+        transform: translateX(0px) translateY(-105vh) rotate(0deg);
+    }
+}

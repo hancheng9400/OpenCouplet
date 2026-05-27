@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全国楹联聚集度分布</title>
+    <!-- 引入ECharts库 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <!-- 引入中国地图数据 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts/map/js/china.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Serif:wght@400;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #f4f1f0;
+            --bg-card: #ffffff;
+            --color-primary: #1a365d;
+            --color-accent: #8b4513;
+            --color-text: #4a4a4a;
+            --color-text-light: #8a7e6a;
+            --color-divider: #e0e0e0;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --radius-card: 16px;
+            --transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            --color-grain-1: #8a7e6a;
+            --color-grain-2: #8ba8a0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            background-color: var(--bg-base);
+            color: var(--color-text);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50%, rgba(138, 126, 106, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20px;
+            right: -20px;
+            width: 384px;
+            height: 384px;
+            border-radius: 9999px;
+            filter: blur(120px);
+            background-color: rgba(139, 168, 160, 0.1);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.visible { opacity: 1; transform: translateY(0); }
+        .fixed-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(138, 126, 106, 0.3);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-primary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .progress-bar {
+            position: absolute;
+            bottom: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            transition: width 0.3s ease;
+        }
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+        .breadcrumbs span { opacity: 0.5; }
+        .breadcrumbs a {
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+        .breadcrumbs a:hover { opacity: 0.7; }
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 40px 60px;
+        }
+        .module-intro {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 60px 80px;
+            margin-bottom: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+        .intro-title { flex: 1; }
+        .intro-title h1 {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--color-primary);
+            line-height: 1.3;
+            letter-spacing: 0.02em;
+        }
+        .intro-title h1 .subtitle {
+            display: block;
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--color-accent);
+            margin-top: 12px;
+        }
+        .intro-formula {
+            flex: 0 0 auto;
+            max-width: 400px;
+            background: linear-gradient(135deg, rgba(26, 54, 93, 0.03), rgba(139, 69, 19, 0.03));
+            border-radius: 12px;
+            padding: 30px 35px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .formula-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-light);
+            margin-bottom: 16px;
+        }
+        .formula-content {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--color-primary);
+            text-align: left;
+            padding: 16px 0;
+            border-top: 1px solid var(--color-divider);
+            border-bottom: 1px solid var(--color-divider);
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+        .formula-desc {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--color-text-light);
+        }
+        .module-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .module-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: var(--color-primary);
+            border-radius: 2px;
+        }
+        .module-title h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 40px;
+            margin-bottom: 80px;
+        }
+        .chart-card.high { min-height: 680px; }
+        .chart-main {
+            width: 100%;
+            height: 600px;
+            margin-bottom: 24px;
+        }
+        .chart-annotation {
+            display: flex;
+            padding-left: 20px;
+            border-left: 3px solid var(--color-accent);
+            background: linear-gradient(90deg, rgba(139, 69, 19, 0.03), transparent);
+            padding: 20px 25px;
+            border-radius: 0 12px 12px 0;
+        }
+        .annotation-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--color-text);
+        }
+        .annotation-text strong {
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .data-table thead th {
+            background-color: rgba(138, 126, 106, 0.05);
+            color: var(--color-primary);
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--color-primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .data-table tbody td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--color-divider);
+        }
+        .data-table tbody tr:nth-child(even) {
+            background-color: rgba(138, 126, 106, 0.02);
+        }
+        .data-table tbody tr:hover {
+            background-color: rgba(139, 69, 19, 0.05);
+        }
+        .highlight-number {
+            color: var(--color-accent);
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .region-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+        @media (max-width: 1200px) {
+            .region-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .region-grid { grid-template-columns: 1fr; }
+        }
+        .region-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .region-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+        .region-title {
+            font-weight: 600;
+            font-size: 1.2em;
+            color: var(--color-primary);
+            margin-bottom: 12px;
+        }
+        .region-stats {
+            font-size: 14px;
+            color: var(--color-accent);
+            font-weight: 600;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+        .region-content {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--color-text);
+            text-align: left;
+        }
+        .summary-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 50px 60px;
+            margin-bottom: 40px;
+        }
+        .summary-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--color-divider);
+        }
+        .summary-title {
+            text-align: center;
+        }
+        .summary-title h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 12px;
+            display: inline-block;
+            position: relative;
+        }
+        .summary-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: var(--color-divider);
+        }
+        .summary-title .highlight-box {
+            font-size: 18px;
+            font-weight: 300;
+            color: var(--color-text);
+            background: rgba(138, 126, 106, 0.05);
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .summary-items {
+            list-style: none;
+        }
+        .summary-item {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--color-divider);
+            display: flex;
+            gap: 24px;
+        }
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+        .summary-num {
+            font-family: 'Manrope', sans-serif;
+            font-size: 3em;
+            font-weight: 700;
+            color: rgba(138, 126, 106, 0.15);
+            flex-shrink: 0;
+            width: 80px;
+            text-align: center;
+        }
+        .fixed-extra-circle {
+            position: fixed;
+            top: 20px;
+            left: -20px;
+            width: 256px;
+            height: 256px;
+            border-radius: 9999px;
+            filter: blur(100px);
+            background-color: rgba(138, 126, 106, 0.1);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .summary-text {
+            flex: 1;
+        }
+        .summary-text h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+        .summary-text p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--color-text);
+        }
+        @media (max-width: 1200px) {
+            .module-intro { flex-direction: column; padding: 40px; }
+            .intro-formula { max-width: 100%; width: 100%; }
+        }
+        @media (max-width: 768px) {
+            .nav-content { padding: 12px 20px; }
+            .main-container { padding: 80px 20px 40px; }
+            .intro-title h1 { font-size: 28px; }
+            .intro-title h1 .subtitle { font-size: 20px; }
+            .module-intro { padding: 30px 25px; }
+            .chart-card { padding: 25px; }
+            .summary-card { padding: 30px 25px; }
+            .summary-header { flex-direction: column; }
+            .summary-item { flex-direction: column; gap: 12px; }
+            .summary-num { width: auto; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="fixed-nav">
+        <div class="nav-content">
+            <div class="breadcrumbs">
+                <a href="/">首页</a><span>/</span>
+                <a href="/pages/全国楹联聚集度分布地图.html">空间分布</a><span>/</span>
+                <span>聚集度地图</span>
+            </div>
+            <div class="nav-title">OpenCouplet · 联脉</div>
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </nav>
+
+    <main class="main-container">
+        <section class="module-intro fade-in-section">
+            <div class="intro-title">
+                <h1>全国楹联聚集度分布<span class="subtitle">中国名胜古迹楹联空间计量</span></h1>
+            </div>
+            <div class="intro-formula">
+                <div class="formula-title">Distribution Overview</div>
+                <div class="formula-content">
+                    <strong>数据基础：</strong>基于《中国名胜古迹新楹联选萃》收录的2854副楹联，涵盖全国30个省、自治区、直辖市和特别行政区。<br>
+                    <strong>颜色编码：</strong>从极浅褐色（较少）到深褐色（较多）渐变。<br>
+                    <strong>操作提示：</strong>鼠标悬停查看具体数值，滚轮可缩放地图，拖拽可平移。
+                </div>
+                <div class="formula-desc">
+                    颜色深浅代表楹联数量多少，最高可达320副以上。
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>全国聚集度交互地图</h2></div>
+            <div class="chart-card high">
+                <div id="map" class="chart-main"></div>
+                <div class="chart-annotation">
+                    <p class="annotation-text">
+                        <strong>总体格局：</strong>呈现"南多北少、西密东疏"的特征。南方省份楹联数量明显多于北方，西南、华中、华东形成三大核心区。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>各省份楹联数量统计</h2></div>
+            <div class="chart-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align: center;">排名</th>
+                            <th>省份</th>
+                            <th style="text-align: center;">楹联数量</th>
+                            <th style="text-align: center;">占比</th>
+                            <th>区域</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: center;">1</td>
+                            <td><strong>四川</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">317</span></td>
+                            <td style="text-align: center;">11.1%</td>
+                            <td>西南</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">2</td>
+                            <td><strong>湖南</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">316</span></td>
+                            <td style="text-align: center;">11.1%</td>
+                            <td>华中</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">3</td>
+                            <td><strong>辽宁</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">218</span></td>
+                            <td style="text-align: center;">7.6%</td>
+                            <td>东北</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">4</td>
+                            <td><strong>湖北</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">202</span></td>
+                            <td style="text-align: center;">7.1%</td>
+                            <td>华中</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">5</td>
+                            <td><strong>浙江</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">201</span></td>
+                            <td style="text-align: center;">7.0%</td>
+                            <td>华东</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">6</td>
+                            <td><strong>江苏</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">157</span></td>
+                            <td style="text-align: center;">5.5%</td>
+                            <td>华东</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">7</td>
+                            <td><strong>陕西</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">150</span></td>
+                            <td style="text-align: center;">5.3%</td>
+                            <td>西北</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">8</td>
+                            <td><strong>安徽</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">108</span></td>
+                            <td style="text-align: center;">3.8%</td>
+                            <td>华东</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">9</td>
+                            <td><strong>云南</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">86</span></td>
+                            <td style="text-align: center;">3.0%</td>
+                            <td>西南</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">10</td>
+                            <td><strong>北京</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">74</span></td>
+                            <td style="text-align: center;">2.6%</td>
+                            <td>华北</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">11</td>
+                            <td><strong>河北</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">74</span></td>
+                            <td style="text-align: center;">2.6%</td>
+                            <td>华北</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">12</td>
+                            <td><strong>广西</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">60</span></td>
+                            <td style="text-align: center;">2.1%</td>
+                            <td>华南</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">13</td>
+                            <td><strong>广东</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">40</span></td>
+                            <td style="text-align: center;">1.4%</td>
+                            <td>华南</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">14</td>
+                            <td><strong>吉林</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">31</span></td>
+                            <td style="text-align: center;">1.1%</td>
+                            <td>东北</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center;">15</td>
+                            <td><strong>黑龙江</strong></td>
+                            <td style="text-align: center;"><span class="highlight-number">27</span></td>
+                            <td style="text-align: center;">0.9%</td>
+                            <td>东北</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>区域特征分析</h2></div>
+            <div class="region-grid">
+                <div class="region-card">
+                    <div class="region-title">西南地区：文化高地</div>
+                    <div class="region-stats">
+                        核心省份：四川（317副）、云南（86副）<br>
+                        总量占比：14.1%
+                    </div>
+                    <div class="region-content">
+                        西南地区以四川为核心，形成楹联文化的第一高地。四川拥有众多历史文化名胜，从成都武侯祠到都江堰，从峨眉山到九寨沟，丰富的自然和文化景观孕育了大量楹联创作。
+                    </div>
+                </div>
+                
+                <div class="region-card">
+                    <div class="region-title">华中地区：荆楚文化</div>
+                    <div class="region-stats">
+                        核心省份：湖南（316副）、湖北（202副）<br>
+                        总量占比：18.2%
+                    </div>
+                    <div class="region-content">
+                        两湖地区展现了深厚的荆楚文化底蕴。湖南的岳阳楼、岳麓书院，湖北的黄鹤楼、赤壁古战场，都是文人墨客题咏的胜地，形成了楹联创作的密集区。
+                    </div>
+                </div>
+                
+                <div class="region-card">
+                    <div class="region-title">华东地区：江南文脉</div>
+                    <div class="region-stats">
+                        核心省份：浙江（201副）、江苏（157副）、安徽（108副）<br>
+                        总量占比：16.3%
+                    </div>
+                    <div class="region-content">
+                        江南地区历来是文化重镇。江浙皖三地拥有西湖、苏州园林、黄山等众多名胜，加上深厚的文化积淀，形成了楹联创作的稳定产出区。
+                    </div>
+                </div>
+                
+                <div class="region-card">
+                    <div class="region-title">东北地区：特色鲜明</div>
+                    <div class="region-stats">
+                        核心省份：辽宁（218副）、吉林（31副）、黑龙江（27副）<br>
+                        总量占比：9.6%
+                    </div>
+                    <div class="region-content">
+                        东北地区以辽宁为代表，展现了独特的文化景观。从沈阳故宫到关外三陵，从长白山到镜泊湖，融合了满族文化、中原文化和自然景观的特色。
+                    </div>
+                </div>
+                
+                <div class="region-card">
+                    <div class="region-title">华北地区：帝都气象</div>
+                    <div class="region-stats">
+                        核心省份：北京（74副）、河北（74副）、山西（29副）<br>
+                        总量占比：6.2%
+                    </div>
+                    <div class="region-content">
+                        华北地区以北京为核心，拥有众多皇家园林和历史遗迹。颐和园、天坛、承德避暑山庄等，虽然数量不如南方省份，但质量高、特色鲜明。
+                    </div>
+                </div>
+                
+                <div class="region-card">
+                    <div class="region-title">西北+华南：特色分布</div>
+                    <div class="region-stats">
+                        核心省份：陕西（150副）、广西（60副）<br>
+                        总量占比：7.4%
+                    </div>
+                    <div class="region-content">
+                        陕西作为十三朝古都，拥有兵马俑、华山、大雁塔等丰富的历史文化资源。华南地区的广西以桂林山水为代表，展现了自然景观与人文创作的结合。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>分布特征总结</h2></div>
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-title">
+                        <h2>分布特征总结</h2>
+                    </div>
+                </div>
+                <ul class="summary-items">
+                    <li class="summary-item">
+                        <div class="summary-num">1</div>
+                        <div class="summary-text">
+                            <h3>总体格局</h3>
+                            <p>呈现"南多北少、西密东疏"的特征。南方省份楹联数量明显多于北方，西南、华中、华东形成三大核心区。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">2</div>
+                        <div class="summary-text">
+                            <h3>第一梯队</h3>
+                            <p>四川、湖南均超过300副，构成楹联文化的"双极结构"，两省合计占全国总量的22.2%，显示了巴蜀文化与荆楚文化的深厚底蕴。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">3</div>
+                        <div class="summary-text">
+                            <h3>第二梯队</h3>
+                            <p>辽宁、湖北、浙江、江苏、陕西五省，数量在150-220副之间，构成区域文化中心，各自代表了东北、华中、华东、西北的文化特征。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">4</div>
+                        <div class="summary-text">
+                            <h3>文化相关性</h3>
+                            <p>楹联分布与历史文化名城、风景名胜区的分布高度相关，反映了楹联作为"景观文学"的特性——因景而生、因地而存。</p>
+                        </div>
+                    </li>
+                    <li class="summary-item">
+                        <div class="summary-num">5</div>
+                        <div class="summary-text">
+                            <h3>地域特色</h3>
+                            <p>不同区域的楹联创作展现出不同的文化气质：西南厚重、华中灵秀、江南雅致、东北雄浑、华北庄严，体现了中华文化的多样性与统一性。</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <div class="fixed-extra-circle"></div>
+
+    <script>
+        // 全国各省市楹联数量数据
+        const provinceData = [
+            {name: '安徽', value: 108},
+            {name: '北京', value: 74},
+            {name: '甘肃', value: 19},
+            {name: '广东', value: 40},
+            {name: '广西', value: 60},
+            {name: '贵州', value: 20},
+            {name: '海南', value: 12},
+            {name: '河北', value: 74},
+            {name: '黑龙江', value: 27},
+            {name: '湖北', value: 202},
+            {name: '湖南', value: 316},
+            {name: '吉林', value: 31},
+            {name: '江苏', value: 157},
+            {name: '辽宁', value: 218},
+            {name: '内蒙古', value: 17},
+            {name: '宁夏', value: 4},
+            {name: '青海', value: 2},
+            {name: '山西', value: 29},
+            {name: '陕西', value: 150},
+            {name: '上海', value: 11},
+            {name: '四川', value: 317},
+            {name: '台湾', value: 21},
+            {name: '天津', value: 14},
+            {name: '西藏', value: 18},
+            {name: '香港', value: 10},
+            {name: '新疆', value: 29},
+            {name: '云南', value: 86},
+            {name: '浙江', value: 201},
+            {name: '重庆', value: 17}
+        ];
+        
+        // 初始化地图
+        const mapChart = echarts.init(document.getElementById('map'));
+        const mapOption = {
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                borderColor: 'rgba(138, 126, 106, 0.3)',
+                borderWidth: 1,
+                textStyle: { color: '#4a4a4a', fontFamily: 'Noto Serif SC' },
+                extraCssText: 'backdrop-filter: blur(5px);',
+                formatter: function(params) {
+                    return params.name + '<br/>楹联数量: ' + params.value;
+                }
+            },
+            visualMap: {
+                min: 0,
+                max: 320,
+                calculable: true,
+                left: 20,
+                bottom: 20,
+                inRange: {
+                    color: ['#f4f1f0', '#e8e2de', '#d9d0c9', '#c7bbae', '#b0a08f', '#8a7e6a', '#5c4d3d']
+                },
+                textStyle: {
+                    color: '#4a4a4a',
+                    fontFamily: 'Noto Serif SC'
+                },
+                handleStyle: {
+                    color: '#1a365d'
+                }
+            },
+            series: [
+                {
+                    name: '楹联数量',
+                    type: 'map',
+                    map: 'china',
+                    roam: true,
+                    zoom: 1.2,
+                    scaleLimit: {
+                        min: 1,
+                        max: 5
+                    },
+                    center: [104.195, 35.861],
+                    label: {
+                        show: true,
+                        fontSize: 10,
+                        color: '#4a4a4a'
+                    },
+                    data: provinceData,
+                    itemStyle: {
+                        areaColor: '#f4f1f0',
+                        borderColor: '#c7bbae',
+                        borderWidth: 1
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            areaColor: '#e8e2de',
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        },
+                        label: {
+                            color: '#1a365d',
+                            fontWeight: 600
+                        }
+                    }
+                }
+            ]
+        };
+        mapChart.setOption(mapOption);
+        
+        window.addEventListener('resize', function() {
+            mapChart.resize();
+        });
+
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, observerOptions);
+        document.querySelectorAll('.fade-in-section').forEach(section => observer.observe(section));
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        });
+    </script>
+</body>
+</html>

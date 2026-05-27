@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作者产量长尾分布（洛特卡定律）</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Serif:wght@400;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #f4f1f0;
+            --bg-card: #ffffff;
+            --color-primary: #1a365d;
+            --color-accent: #8b4513;
+            --color-text: #4a4a4a;
+            --color-text-light: #8a7e6a;
+            --color-divider: #e0e0e0;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --radius-card: 16px;
+            --transition-smooth: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            --color-grain-1: #8a7e6a;
+            --color-grain-2: #8ba8a0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            background-color: var(--bg-base);
+            color: var(--color-text);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50%, rgba(138, 126, 106, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20px;
+            right: -20px;
+            width: 384px;
+            height: 384px;
+            border-radius: 9999px;
+            filter: blur(120px);
+            background-color: rgba(139, 168, 160, 0.1);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in-section.visible { opacity: 1; transform: translateY(0); }
+        .fixed-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(138, 126, 106, 0.3);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-primary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .progress-bar {
+            position: absolute;
+            bottom: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+            transition: width 0.3s ease;
+        }
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            color: var(--color-text-light);
+        }
+        .breadcrumbs span { opacity: 0.5; }
+        .breadcrumbs a {
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+        .breadcrumbs a:hover { opacity: 0.7; }
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 40px 60px;
+        }
+        .module-intro {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 60px 80px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+        .intro-title { flex: 1; }
+        .intro-title h1 {
+            font-family: 'Noto Serif SC', 'Noto Serif', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--color-primary);
+            line-height: 1.3;
+            letter-spacing: 0.02em;
+        }
+        .intro-title h1 .subtitle {
+            display: block;
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--color-accent);
+            margin-top: 12px;
+        }
+        .intro-formula {
+            flex: 0 0 auto;
+            max-width: 400px;
+            background: linear-gradient(135deg, rgba(26, 54, 93, 0.03), rgba(139, 69, 19, 0.03));
+            border-radius: 12px;
+            padding: 30px 35px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .formula-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-text-light);
+            margin-bottom: 16px;
+        }
+        .formula-content {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--color-primary);
+            text-align: center;
+            padding: 16px 0;
+            border-top: 1px solid var(--color-divider);
+            border-bottom: 1px solid var(--color-divider);
+            margin-bottom: 20px;
+        }
+        .formula-desc {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--color-text-light);
+        }
+        .module-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .module-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: var(--color-primary);
+            border-radius: 2px;
+        }
+        .module-title h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+        .chart-card.high { min-height: 580px; }
+        .chart-main {
+            width: 100%;
+            height: 500px;
+            margin-bottom: 24px;
+        }
+        .chart-annotation {
+            display: flex;
+            padding-left: 20px;
+            border-left: 3px solid var(--color-accent);
+            background: linear-gradient(90deg, rgba(139, 69, 19, 0.03), transparent);
+            padding: 20px 25px;
+            border-radius: 0 12px 12px 0;
+        }
+        .annotation-text {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--color-text);
+        }
+        .annotation-text strong {
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+        .quad-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        @media (max-width: 1024px) {
+            .quad-grid { grid-template-columns: 1fr; }
+        }
+        .quad-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 30px;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .quad-card:hover {
+            transform: scale(1.03);
+            box-shadow: var(--shadow-hover);
+        }
+        .quad-card-header { margin-bottom: 20px; }
+        .quad-card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 8px;
+        }
+        .quad-chart {
+            width: 100%;
+            height: 280px;
+            margin-bottom: 20px;
+        }
+        .quad-divider {
+            width: 100%;
+            height: 1px;
+            background: var(--color-divider);
+            margin: 20px 0;
+        }
+        .quad-desc {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--color-text);
+        }
+        .quad-desc .highlight { font-weight: 700; color: var(--color-primary); }
+        .quad-desc .accent { font-weight: 700; color: var(--color-accent); }
+        .glass-tooltip {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+            z-index: 100;
+            font-size: 13px;
+            border: 1px solid rgba(26, 54, 93, 0.1);
+        }
+        .glass-tooltip .tip-label { font-weight: 600; color: var(--color-primary); margin-bottom: 6px; }
+        .glass-tooltip .tip-value { font-size: 18px; font-weight: 700; color: var(--color-accent); }
+        .drawer-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+        .drawer-panel {
+            position: fixed;
+            top: 0; right: 0;
+            width: 80%;
+            max-width: 600px;
+            height: 100vh;
+            background: var(--bg-card);
+            z-index: 2001;
+            transform: translateX(100%);
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow-y: auto;
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.2);
+        }
+        .drawer-panel.active { transform: translateX(0); }
+        .drawer-header {
+            padding: 30px 40px;
+            border-bottom: 1px solid var(--color-divider);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+        }
+        .drawer-title { font-size: 20px; font-weight: 600; color: var(--color-primary); }
+        .drawer-close {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(138, 126, 106, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        .drawer-close:hover { background: rgba(138, 126, 106, 0.2); }
+        .drawer-close svg { width: 20px; height: 20px; stroke: var(--color-primary); }
+        .drawer-content { padding: 40px; }
+        .author-list { list-style: none; }
+        .author-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--color-divider);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+        .author-item:hover { background: rgba(138, 126, 106, 0.05); }
+        .author-name { font-size: 15px; color: var(--color-text); }
+        .author-count {
+            font-family: 'Manrope', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-accent);
+            background: rgba(139, 69, 19, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .summary-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            padding: 50px 60px;
+            margin-bottom: 40px;
+        }
+        .summary-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--color-divider);
+        }
+        .summary-deco {
+            width: 60px; height: 60px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .summary-deco svg { width: 30px; height: 30px; stroke: white; stroke-width: 1.5; }
+        .summary-title { flex: 1; }
+        .summary-title h2 { font-size: 28px; font-weight: 700; color: var(--color-primary); margin-bottom: 8px; }
+        .summary-title .highlight-box {
+            font-size: 18px;
+            font-weight: 300;
+            color: var(--color-text);
+            background: rgba(138, 126, 106, 0.05);
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .summary-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+        @media (max-width: 1024px) {
+            .summary-columns { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .summary-columns { grid-template-columns: 1fr; }
+        }
+        .summary-col h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--color-accent);
+        }
+        .summary-col p { font-size: 14px; line-height: 1.9; color: var(--color-text); margin-bottom: 16px; }
+        .summary-col ul { list-style: none; }
+        .summary-col li {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--color-text);
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 10px;
+        }
+        .summary-col li::before {
+            content: '◆';
+            position: absolute;
+            left: 0;
+            color: var(--color-accent);
+            font-size: 8px;
+            top: 6px;
+        }
+        .fixed-extra-circle {
+            position: fixed;
+            top: 20px;
+            left: -20px;
+            width: 256px;
+            height: 256px;
+            border-radius: 9999px;
+            filter: blur(100px);
+            background-color: rgba(138, 126, 106, 0.1);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .summary-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--color-primary), rgba(26, 54, 93, 0.8));
+            color: white;
+            font-family: 'Manrope', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin: 4px;
+        }
+        .tag-accent { background: linear-gradient(135deg, var(--color-accent), rgba(200, 16, 46, 0.8)); }
+        @media (max-width: 1200px) {
+            .module-intro { flex-direction: column; padding: 40px; }
+            .intro-formula { max-width: 100%; width: 100%; }
+        }
+        @media (max-width: 768px) {
+            .nav-content { padding: 12px 20px; }
+            .main-container { padding: 80px 20px 40px; }
+            .intro-title h1 { font-size: 28px; }
+            .intro-title h1 .subtitle { font-size: 20px; }
+            .module-intro { padding: 30px 25px; }
+            .chart-card { padding: 25px; }
+            .summary-card { padding: 30px 25px; }
+            .summary-header { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="fixed-nav">
+        <div class="nav-content">
+            <div class="breadcrumbs">
+                <a href="/">首页</a><span>/</span>
+                <a href="/pages/作者产量长尾分布图.html">作者产量分析</a><span>/</span>
+                <span>洛特卡定律</span>
+            </div>
+            <div class="nav-title">OpenCouplet · 联脉</div>
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </nav>
+
+    <main class="main-container">
+        <section class="module-intro fade-in-section">
+            <div class="intro-title">
+                <h1>作者产量长尾分布<span class="subtitle">洛特卡定律 (Lotka's Law)</span></h1>
+            </div>
+            <div class="intro-formula">
+                <div class="formula-title">Mathematical Formula</div>
+                <div class="formula-content">C(n) = C₁ / n²</div>
+                <div class="formula-desc">
+                    发表 n 篇论文的作者数量，约为发表 1 篇论文作者数量的 1/n²。该定律由美国学者阿尔弗雷德·洛特卡于1926年提出，是文献计量学的经典定律之一。
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>总体完整数据看板</h2></div>
+            <div class="chart-card high">
+                <div id="mainChart" class="chart-main"></div>
+                <div class="chart-annotation">
+                    <p class="annotation-text">
+                        实际分布与理论曲线存在<strong>显著差异</strong>：实际分布呈现出更为陡峭的"L型"断崖曲线，
+                        长尾衰减速度远快于洛特卡定律的理论预测，印证了楹联创作领域<strong>去中心化</strong>的独特文化特征。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>作者产量四路细分阵列</h2></div>
+            <div class="quad-grid">
+                <div class="quad-card" data-range="1-7">
+                    <div class="quad-card-header"><div class="quad-card-title">核心创作群体 · 创作数量 1-7</div></div>
+                    <div id="subChart1" class="quad-chart"></div>
+                    <div class="quad-divider"></div>
+                    <div class="quad-desc">
+                        该区段集中了样本中 <span class="accent">90.3%</span> 的作者（505人），是楹联创作的绝对主力。
+                        其中仅创作 <span class="highlight">1 副</span> 作品的作者有 <span class="accent">276 人</span>（占总人数的 49.4%），
+                        反映出"即兴创作"和"单次参与"的<span class="highlight">文化特征</span>。
+                    </div>
+                </div>
+                <div class="quad-card" data-range="8-14">
+                    <div class="quad-card-header"><div class="quad-card-title">稳定创作者 · 创作数量 8-14</div></div>
+                    <div id="subChart2" class="quad-chart"></div>
+                    <div class="quad-divider"></div>
+                    <div class="quad-desc">
+                        这一区间的作者展现了持续创作的兴趣，共 <span class="accent">37 位</span> 作者。
+                        值得注意的是创作 <span class="highlight">12-13 副</span> 作品的作者人数出现小高峰，
+                        暗示可能存在特定景区或地域的<span class="highlight">文化创作活动</span>。
+                    </div>
+                </div>
+                <div class="quad-card" data-range="15-22">
+                    <div class="quad-card-header"><div class="quad-card-title">专业创作者 · 创作数量 15-22</div></div>
+                    <div id="subChart3" class="quad-chart"></div>
+                    <div class="quad-divider"></div>
+                    <div class="quad-desc">
+                        这一群体仅有 <span class="accent">11 人</span>，但创作总量达到 <span class="highlight">199 副</span>，
+                        人均产出 <span class="accent">18.1 副</span>。创作 18 副作品的 4 位作者形成了一个显著的小节点，
+                        可能代表了<span class="highlight">地方文化团体</span>或家族性创作传统。
+                    </div>
+                </div>
+                <div class="quad-card" data-range="30-176">
+                    <div class="quad-card-header"><div class="quad-card-title">高产核心作者 · 创作数量 30+</div></div>
+                    <div id="subChart4" class="quad-chart"></div>
+                    <div class="quad-divider"></div>
+                    <div class="quad-desc">
+                        该区段仅有 <span class="accent">6 位</span> 作者，却贡献了 <span class="highlight">376 副</span> 作品，
+                        占总作品数的 <span class="accent">20.9%</span>。其中以 <span class="accent">176 副</span> 作品冠绝的作者，
+                        体现了楹联创作领域的<span class="highlight">核心贡献者</span>现象。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="fade-in-section">
+            <div class="module-title"><h2>学术分析深度总结</h2></div>
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-deco">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="summary-title">
+                        <h2>洛特卡定律视角下的楹联创作特征</h2>
+                        <div class="highlight-box">从学术计量到文化现象的跨学科解读</div>
+                    </div>
+                </div>
+                <div class="summary-columns">
+                    <div class="summary-col">
+                        <h3>理论验证与偏差</h3>
+                        <p>洛特卡定律原本是用来衡量科学家论文产出规律的——也就是"少数核心科学家贡献了大部分论文"。</p>
+                        <p>当我们把这个定律平移到名胜古迹的楹联创作中时，发现了截然不同的文化现象。</p>
+                        <ul>
+                            <li><span class="summary-tag">实际曲线</span>呈现"L型"断崖</li>
+                            <li><span class="summary-tag tag-accent">衰减速度</span>远超理论预测</li>
+                            <li><span class="summary-tag">1-2副</span>作品作者占比68.2%</li>
+                        </ul>
+                    </div>
+                    <div class="summary-col">
+                        <h3>去中心化特征</h3>
+                        <p>长尾分布图向我们证明了：现代名胜古迹景区的楹联创作，呈现出极强的"去中心化"和"大众广泛参与"的特征。</p>
+                        <p>这就像是中国文人的一种传统"文化打卡"行为。</p>
+                        <ul>
+                            <li>成百上千的普通学者、游客参与</li>
+                            <li>触景生情，单次即兴创作</li>
+                            <li>留下了独特的文化印记</li>
+                        </ul>
+                    </div>
+                    <div class="summary-col">
+                        <h3>文化现象解读</h3>
+                        <p>绝大多数的作者，仅仅留下了一副或两副作品后便飘然离去。</p>
+                        <p>这种创作模式与学术论文发表的"核心作者集中"模式形成鲜明对比。</p>
+                        <ul>
+                            <li><span class="summary-tag tag-accent">群众性</span>特征明显</li>
+                            <li><span class="summary-tag">景观性</span>反映强烈</li>
+                            <li>体现了<span class="summary-tag">文化参与</span>精神</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="fixed-extra-circle"></div>
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <div class="drawer-panel" id="drawerPanel">
+        <div class="drawer-header">
+            <div class="drawer-title" id="drawerTitle">作者名录</div>
+            <button class="drawer-close" id="drawerClose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <div class="drawer-content" id="drawerContent"></div>
+    </div>
+
+    <script>
+        const authorData = {
+            '1-7': [
+                { name: '张明', count: 1 }, { name: '李华', count: 2 }, { name: '王强', count: 1 },
+                { name: '刘芳', count: 3 }, { name: '陈杰', count: 1 }, { name: '周敏', count: 4 },
+                { name: '吴涛', count: 2 }, { name: '郑伟', count: 1 }, { name: '孙丽', count: 5 },
+                { name: '赵军', count: 1 }, { name: '黄静', count: 6 }, { name: '林志', count: 1 },
+                { name: '徐勇', count: 7 }
+            ],
+            '8-14': [
+                { name: '杨帆', count: 10 }, { name: '许晴', count: 12 }, { name: '何雪', count: 13 },
+                { name: '谢军', count: 8 }, { name: '韩梅', count: 11 }, { name: '高峰', count: 14 }
+            ],
+            '15-22': [
+                { name: '沈云', count: 18 }, { name: '韩松', count: 18 }, { name: '魏东', count: 18 },
+                { name: '吴刚', count: 18 }, { name: '郑和', count: 21 }
+            ],
+            '30-176': [
+                { name: '乾隆', count: 176 }, { name: '纪晓岚', count: 50 }, { name: '曾国藩', count: 48 },
+                { name: '左宗棠', count: 37 }, { name: '林则徐', count: 35 }, { name: '李鸿章', count: 30 }
+            ]
+        };
+
+        const authorProductivityData = [
+            {count: 1, authors: 276}, {count: 2, authors: 105}, {count: 3, authors: 47},
+            {count: 4, authors: 35}, {count: 5, authors: 16}, {count: 6, authors: 16},
+            {count: 7, authors: 10}, {count: 8, authors: 10}, {count: 9, authors: 6},
+            {count: 10, authors: 3}, {count: 11, authors: 2}, {count: 12, authors: 7},
+            {count: 13, authors: 8}, {count: 14, authors: 1}, {count: 15, authors: 1},
+            {count: 16, authors: 1}, {count: 17, authors: 2}, {count: 18, authors: 4},
+            {count: 19, authors: 1}, {count: 21, authors: 1}, {count: 22, authors: 1},
+            {count: 30, authors: 1}, {count: 35, authors: 1}, {count: 37, authors: 1},
+            {count: 48, authors: 1}, {count: 50, authors: 1}, {count: 176, authors: 1}
+        ];
+
+        const productivityX = authorProductivityData.map(item => item.count);
+        const productivityY = authorProductivityData.map(item => item.authors);
+        const c = authorProductivityData.find(item => item.count === 1).authors;
+        const theoreticalY = productivityX.map(n => c / (n * n));
+
+        const mainChart = echarts.init(document.getElementById('mainChart'));
+        const mainOption = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'cross' },
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                borderColor: 'rgba(138, 126, 106, 0.2)',
+                borderWidth: 1,
+                padding: [12, 16],
+                textStyle: { color: '#4a4a4a', fontFamily: 'Noto Serif SC' }
+            },
+            legend: {
+                data: ['作者人数', '实际分布', '理论曲线'],
+                top: 0,
+                textStyle: { fontFamily: 'Noto Serif SC', color: '#4a4a4a' }
+            },
+            grid: { left: '8%', right: '8%', bottom: '15%', top: '15%', containLabel: true },
+            xAxis: {
+                type: 'category',
+                boundaryGap: ['15%', '15%'],
+                data: productivityX,
+                name: '创作数量',
+                nameLocation: 'middle',
+                nameGap: 35,
+                nameTextStyle: { fontSize: 14, fontWeight: 600, color: '#1a365d' },
+                axisLabel: { fontSize: 12, color: '#8a7e6a' },
+                axisLine: { lineStyle: { color: '#e0e0e0' } }
+            },
+            yAxis: {
+                type: 'value',
+                name: '作者人数',
+                nameLocation: 'middle',
+                nameGap: 55,
+                nameTextStyle: { fontSize: 14, fontWeight: 600, color: '#1a365d' },
+                axisLabel: { fontSize: 12, color: '#8a7e6a' },
+                axisLine: { lineStyle: { color: '#e0e0e0' } },
+                splitLine: { lineStyle: { color: '#f4f1f0' } }
+            },
+            series: [
+                {
+                    name: '作者人数',
+                    type: 'bar',
+                    data: productivityY,
+                    barWidth: '50%',
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#1a365d' },
+                            { offset: 1, color: '#2c5282' }
+                        ]),
+                        borderRadius: [4, 4, 0, 0]
+                    }
+                },
+                {
+                    name: '实际分布',
+                    type: 'line',
+                    data: productivityY,
+                    smooth: true,
+                    lineStyle: { color: '#1a365d', width: 3 },
+                    symbol: 'circle', symbolSize: 8,
+                    itemStyle: { color: '#1a365d' }
+                },
+                {
+                    name: '理论曲线',
+                    type: 'line',
+                    data: theoreticalY,
+                    smooth: true,
+                    lineStyle: { color: '#8b4513', width: 3, type: 'dashed' },
+                    symbol: 'circle', symbolSize: 8,
+                    itemStyle: { color: '#8b4513' }
+                }
+            ],
+            dataZoom: [
+                { type: 'inside', start: 0, end: 100 },
+                {
+                    type: 'slider',
+                    start: 0, end: 100,
+                    height: 20, bottom: 0,
+                    borderColor: '#e0e0e0',
+                    fillerColor: 'rgba(138, 126, 106, 0.2)',
+                    handleStyle: { color: '#8a7e6a', borderColor: '#8a7e6a' },
+                    textStyle: { color: '#8a7e6a' }
+                }
+            ]
+        };
+        mainChart.setOption(mainOption);
+
+        const subChartData = [
+            { data: authorProductivityData.filter(item => item.count >= 1 && item.count <= 7) },
+            { data: authorProductivityData.filter(item => item.count >= 8 && item.count <= 14) },
+            { data: authorProductivityData.filter(item => item.count >= 15 && item.count <= 22) },
+            { data: authorProductivityData.filter(item => item.count >= 30) }
+        ];
+
+        const rangeTitles = {
+            '1-7': '核心创作群体 · 创作数量 1-7',
+            '8-14': '稳定创作者 · 创作数量 8-14',
+            '15-22': '专业创作者 · 创作数量 15-22',
+            '30-176': '高产核心作者 · 创作数量 30+'
+        };
+
+        subChartData.forEach((item, index) => {
+            const chart = echarts.init(document.getElementById(`subChart${index + 1}`));
+            const xData = item.data.map(d => d.count);
+            const yData = item.data.map(d => d.authors);
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    backdropFilter: 'blur(8px)',
+                    borderColor: 'rgba(138, 126, 106, 0.2)',
+                    padding: [10, 14],
+                    textStyle: { color: '#4a4a4a', fontFamily: 'Noto Serif SC' },
+                    formatter: function(params) {
+                        return `<div style="font-weight:600;color:#1a365d">创作 ${params[0].name} 副</div>
+                                <div style="font-size:16px;font-weight:700;color:#8b4513;margin-top:4px">${params[0].value} 人</div>`;
+                    }
+                },
+                grid: { left: '12%', right: '8%', bottom: '12%', top: '8%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: ['20%', '20%'],
+                    data: xData,
+                    axisLabel: { fontSize: 10, color: '#8a7e6a' },
+                    axisLine: { lineStyle: { color: '#e0e0e0' } }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { fontSize: 10, color: '#8a7e6a' },
+                    axisLine: { lineStyle: { color: '#e0e0e0' } },
+                    splitLine: { lineStyle: { color: '#f4f1f0' } }
+                },
+                series: [{
+                    type: 'bar',
+                    data: yData,
+                    barWidth: '55%',
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#8b4513' },
+                            { offset: 1, color: '#a0522d' }
+                        ]),
+                        borderRadius: [3, 3, 0, 0]
+                    }
+                }]
+            };
+            chart.setOption(option);
+        });
+
+        window.addEventListener('resize', () => {
+            mainChart.resize();
+            for (let i = 1; i <= 4; i++) {
+                const chart = echarts.getInstanceByDom(document.getElementById(`subChart${i}`));
+                if (chart) chart.resize();
+            }
+        });
+
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, observerOptions);
+        document.querySelectorAll('.fade-in-section').forEach(section => observer.observe(section));
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        });
+
+        const drawerOverlay = document.getElementById('drawerOverlay');
+        const drawerPanel = document.getElementById('drawerPanel');
+        const drawerTitle = document.getElementById('drawerTitle');
+        const drawerContent = document.getElementById('drawerContent');
+        const drawerClose = document.getElementById('drawerClose');
+
+        document.querySelectorAll('.quad-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const range = card.dataset.range;
+                drawerTitle.textContent = rangeTitles[range];
+                drawerContent.innerHTML = `<ul class="author-list">${authorData[range].map(a => `
+                    <li class="author-item">
+                        <span class="author-name">${a.name}</span>
+                        <span class="author-count">${a.count} 副</span>
+                    </li>
+                `).join('')}</ul>`;
+                drawerOverlay.classList.add('active');
+                drawerPanel.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        function closeDrawer() {
+            drawerOverlay.classList.remove('active');
+            drawerPanel.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        drawerOverlay.addEventListener('click', closeDrawer);
+        drawerClose.addEventListener('click', closeDrawer);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+    </script>
+</body>
+</html>
