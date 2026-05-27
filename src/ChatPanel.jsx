@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 const DIFY_API_URL = '/api/dify/v1/chat-messages';
-const DIFY_API_KEY = 'app-10KGJCDFoYaquKYOkBB405Pv';
+const DIFY_API_KEY = import.meta.env.VITE_DIFY_API_KEY;
 
 const INK_CHARS = [
   '楹', '联', '诗', '词', '墨', '韵', '风', '雅',
